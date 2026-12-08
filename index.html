@@ -1,0 +1,3789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>APEX STRIDE // 50-Stage Parkour</title>
+<style>
+  :root {
+    --bg-0: #070b14;
+    --bg-1: #0e1526;
+    --bg-2: #152038;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: var(--font);
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* ==================== SCREEN 1: DEVICE SELECT ==================== */
+  #screen-device {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.16), transparent 45%),
+      linear-gradient(180deg, #070b14 0%, #0b1222 100%);
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .device-wrap {
+    width: 100%;
+    max-width: 820px;
+    text-align: center;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(34px, 6vw, 60px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #ffffff 15%, #7dd3fc 55%, #c084fc 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin: 12px auto 28px;
+    max-width: 540px;
+    color: var(--muted);
+    font-size: clamp(14px, 2vw, 17px);
+    line-height: 1.5;
+  }
+
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 640px) {
+    .device-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .device-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 24px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .device-card:hover, .device-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    background: rgba(20, 30, 54, 0.96);
+    box-shadow: 0 20px 46px rgba(56, 189, 248, 0.16);
+    outline: none;
+  }
+
+  .device-card.phone:hover, .device-card.phone:focus-visible {
+    border-color: var(--accent-2);
+    box-shadow: 0 20px 46px rgba(168, 85, 247, 0.18);
+  }
+
+  .device-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  .device-card.phone .device-icon {
+    background: rgba(168, 85, 247, 0.14);
+    color: #c084fc;
+    border-color: rgba(168, 85, 247, 0.28);
+  }
+
+  .device-card h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .device-card p {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .key-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+
+  .device-cta {
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #38bdf8;
+  }
+
+  .device-card.phone .device-cta {
+    color: #c084fc;
+  }
+
+  .device-footer {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ==================== SCREEN 2: STAGE SELECT ==================== */
+  #screen-stages {
+    background:
+      radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.1), transparent 40%),
+      var(--bg-0);
+  }
+
+  .stage-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    background: rgba(11, 17, 32, 0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .logo-sm {
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #fff, #7dd3fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .progress-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: rgba(148, 163, 184, 0.38);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border-color: rgba(125, 211, 252, 0.4);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+  }
+
+  .btn-toggle-on {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+
+  .stage-scroll {
+    flex: 1;
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 20px;
+  }
+
+  .stage-container {
+    max-width: 1120px;
+    margin: 0 auto 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .sector-block {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .sector-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  .sector-title {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .sector-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .sector-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .stage-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .stage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stage-scroll {
+      padding: 12px;
+    }
+  }
+
+  .stage-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 86px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: rgba(21, 32, 56, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    text-align: left;
+    transition: transform 0.13s ease, border-color 0.13s ease, background 0.13s ease;
+  }
+
+  .stage-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--sector-color, var(--accent));
+    background: rgba(30, 45, 78, 0.95);
+  }
+
+  .stage-tile.cleared {
+    border-color: rgba(34, 197, 94, 0.45);
+    background: linear-gradient(160deg, rgba(21, 32, 56, 0.92), rgba(20, 83, 45, 0.25));
+  }
+
+  .stage-tile.current {
+    border-color: var(--sector-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--sector-color, var(--accent)) inset;
+  }
+
+  .stage-tile.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  .tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 5px;
+  }
+
+  .tile-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--sector-color, var(--accent));
+  }
+
+  .tile-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .tile-badge.ok {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+  }
+
+  .tile-badge.lock {
+    color: var(--muted);
+  }
+
+  .tile-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    line-height: 1.25;
+  }
+
+  .tile-meta {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  /* ==================== SCREEN 3: GAMEPLAY ==================== */
+  #screen-game {
+    position: fixed;
+    inset: 0;
+    background: #060911;
+    touch-action: none;
+  }
+
+  #game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .game-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    background: rgba(9, 14, 28, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .hud-stage-title {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  @media (max-width: 680px) {
+    .hud-stage-title {
+      display: none;
+    }
+    .hud-pill {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+  }
+
+  .hud-stat-label {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .hud-mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(30, 41, 59, 0.95);
+  }
+
+  .hud-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* ==================== TOUCH CONTROLS (PHONE MODE) ==================== */
+  #touch-controls {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    display: none;
+    touch-action: none;
+  }
+
+  #touch-controls.active {
+    display: block;
+  }
+
+  .touch-left-pad {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 14px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .touch-right-pad {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .touch-btn {
+    width: 74px;
+    height: 74px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, 0.56);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    color: rgba(241, 245, 249, 0.92);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    touch-action: none;
+    transition: transform 0.06s ease, background 0.06s ease, border-color 0.06s ease;
+  }
+
+  .touch-btn.jump {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+
+  .touch-btn.pressed {
+    transform: scale(0.93);
+    background: rgba(56, 189, 248, 0.42);
+    border-color: #7dd3fc;
+  }
+
+  @media (max-width: 440px) {
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+    }
+    .touch-btn.jump {
+      width: 78px;
+      height: 78px;
+    }
+  }
+
+  /* ==================== STAGE CLEAR / VICTORY OVERLAY ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(4, 8, 18, 0.72);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 26px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #111a2e 0%, #0b1220 100%);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+
+  .modal-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4ade80;
+    margin-bottom: 6px;
+  }
+
+  .modal-title {
+    margin: 0 0 18px;
+    font-size: 26px;
+    font-weight: 900;
+  }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .stat-box .lbl {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .stat-box .val {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .new-best {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .modal-actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .btn-lg {
+    padding: 13px 16px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .hint-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(9, 14, 28, 0.84);
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    text-align: center;
+    max-width: 90vw;
+  }
+
+  .hint-toast.visible {
+    opacity: 1;
+  }
+
+  body.phone-mode .hint-toast {
+    bottom: 116px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SCREEN 1: DEVICE SELECTION ==================== -->
+<section id="screen-device" class="screen active" aria-label="Device Selection">
+  <div class="device-wrap">
+    <div class="brand-pill">50 Handcrafted Parkour Stages</div>
+    <h1 class="hero-title">APEX STRIDE</h1>
+    <p class="hero-sub">
+      Precision 2D parkour across 5 sectors. Choose your control setup to begin — you can switch anytime.
+    </p>
+
+    <div class="device-grid">
+      <button type="button" class="device-card pc" id="btn-choose-pc">
+        <div class="device-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="13" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+        </div>
+        <h2>PC / Keyboard</h2>
+        <p>Crisp keyboard movement with instant stage retry and wall-jump chaining.</p>
+        <div class="key-row">
+          <span class="kbd">A / D or ← / → Move</span>
+          <span class="kbd">W / ↑ / Space Jump</span>
+          <span class="kbd">R Retry</span>
+        </div>
+        <div class="device-cta">Select PC Mode →</div>
+      </button>
+
+      <button type="button" class="device-card phone" id="btn-choose-phone">
+        <div class="device-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+            <path d="M11 18h2"/>
+          </svg>
+        </div>
+        <h2>Phone / Mobile</h2>
+        <p>Responsive multi-touch left/right D-pad and jump button locked to viewport.</p>
+        <div class="key-row">
+          <span class="kbd">◀ ▶ Bottom-Left</span>
+          <span class="kbd">JUMP Bottom-Right</span>
+          <span class="kbd">Zero Scroll Lock</span>
+        </div>
+        <div class="device-cta">Select Phone Mode →</div>
+      </button>
+    </div>
+
+    <div class="device-footer">
+      <span id="device-save-summary">Progress auto-saves locally in your browser.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 2: STAGE SELECT ==================== -->
+<section id="screen-stages" class="screen" aria-label="Stage Select">
+  <header class="stage-header">
+    <div class="header-left">
+      <span class="logo-sm">APEX STRIDE</span>
+      <span class="progress-pill" id="stage-progress-pill">0 / 50 Cleared</span>
+      <button type="button" class="btn" id="btn-switch-device-screen2" title="Switch PC / Phone controls">
+        <span id="label-device-mode">Mode: PC</span>
+      </button>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" id="btn-unlock-all">Unlock All (Test Mode): OFF</button>
+      <button type="button" class="btn" id="btn-sound-stages" aria-label="Toggle Sound">Sound: ON</button>
+      <button type="button" class="btn btn-primary" id="btn-play-continue">Play Stage 1 →</button>
+    </div>
+  </header>
+
+  <div class="stage-scroll">
+    <div class="stage-container" id="stage-grid-container"></div>
+  </div>
+</section>
+
+<!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
+<section id="screen-game" class="screen" aria-label="Gameplay">
+  <canvas id="game-canvas"></canvas>
+
+  <div class="game-hud">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span id="hud-stage-num">Stage 1 / 50</span>
+        <span class="hud-stage-title" id="hud-stage-name">First Stride</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-stat-label">Deaths</span>
+        <span class="hud-mono" id="hud-deaths">0</span>
+      </div>
+      <div class="hud-pill">
+        <span class="hud-stat-label">Time</span>
+        <span class="hud-mono" id="hud-timer">00:00.00</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" class="hud-btn" id="hud-btn-restart" title="Restart Stage (R)">↻ Restart</button>
+      <button type="button" class="hud-btn" id="hud-btn-stages">☰ Stages</button>
+      <button type="button" class="hud-btn" id="hud-btn-device" title="Switch PC / Phone controls">Mode: PC</button>
+      <button type="button" class="hud-btn" id="hud-btn-sound">🔊 ON</button>
+    </div>
+  </div>
+
+  <div id="hint-toast" class="hint-toast"></div>
+
+  <div id="touch-controls">
+    <div class="touch-left-pad" id="touch-dpad">
+      <div class="touch-btn" id="touch-left" aria-label="Move Left">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="touch-btn" id="touch-right" aria-label="Move Right">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <div class="touch-right-pad">
+      <div class="touch-btn jump" id="touch-jump" aria-label="Jump">JUMP</div>
+    </div>
+  </div>
+
+  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-kicker" id="modal-kicker">Stage Clear</div>
+      <h2 class="modal-title" id="modal-title">Stage 1 Complete</h2>
+      <div class="modal-stats">
+        <div class="stat-box">
+          <div class="lbl">Time</div>
+          <div class="val" id="modal-time">00:00.00</div>
+          <div class="new-best" id="modal-best-badge" style="display:none;">NEW BEST</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Deaths</div>
+          <div class="val" id="modal-deaths">0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="modal-btn-next">Next Stage →</button>
+        <div class="modal-actions-row">
+          <button type="button" class="btn" id="modal-btn-replay">↻ Replay</button>
+          <button type="button" class="btn" id="modal-btn-stages">☰ Stage Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. STORAGE & GLOBAL STATE
+   * ========================================================================= */
+  const STORAGE_KEY = 'apex_stride_50_v1';
+
+  const defaultSave = () => ({
+    deviceMode: 'pc',
+    unlockedStage: 1,
+    unlockAll: false,
+    soundEnabled: true,
+    completed: {} // { [stageId]: { bestTimeMs, minDeaths } }
+  });
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = JSON.parse(raw);
+      return {
+        deviceMode: parsed.deviceMode === 'phone' ? 'phone' : 'pc',
+        unlockedStage: Math.max(1, Math.min(50, Number(parsed.unlockedStage) || 1)),
+        unlockAll: Boolean(parsed.unlockAll),
+        soundEnabled: parsed.soundEnabled !== false,
+        completed: parsed.completed && typeof parsed.completed === 'object' ? parsed.completed : {}
+      };
+    } catch {
+      return defaultSave();
+    }
+  }
+
+  let save = loadSave();
+
+  function persistSave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  /* =========================================================================
+   * 2. WEB AUDIO API SYNTHESIZED SFX
+   * ========================================================================= */
+  const AudioFX = (() => {
+    let ctx = null;
+
+    function ensureCtx() {
+      if (!save.soundEnabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freqStart, freqEnd, duration, type = 'triangle', vol = 0.14, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    return {
+      unlock: () => ensureCtx(),
+      click: () => tone(520, 680, 0.035, 'sine', 0.07),
+      jump: () => tone(240, 560, 0.09, 'triangle', 0.13),
+      wallJump: () => tone(340, 760, 0.095, 'triangle', 0.13),
+      bounce: () => {
+        tone(220, 880, 0.16, 'sine', 0.16);
+        tone(330, 1020, 0.12, 'triangle', 0.08, 0.02);
+      },
+      speed: () => tone(380, 920, 0.11, 'sawtooth', 0.06),
+      checkpoint: () => {
+        tone(523.25, 523.25, 0.09, 'triangle', 0.14, 0);
+        tone(783.99, 783.99, 0.16, 'triangle', 0.14, 0.07);
+      },
+      death: () => {
+        tone(220, 65, 0.18, 'sawtooth', 0.14, 0);
+        tone(140, 48, 0.20, 'square', 0.09, 0.02);
+      },
+      clear: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => tone(n, n * 1.01, 0.16, 'triangle', 0.14, i * 0.075));
+      }
+    };
+  })();
+
+  /* =========================================================================
+   * 3. SECTORS & 50 HANDCRAFTED DISTINCT STAGES
+   * ========================================================================= */
+  const SECTORS = [
+    {
+      name: 'Sector 01 — Neon Rooftops',
+      desc: 'Fundamentals, spike vaults, bounce pads, wall-jumps & speed strips',
+      color: '#38bdf8',
+      bgTop: '#071124',
+      bgBot: '#0c1c3a',
+      accent: '#38bdf8',
+      platTop: '#38bdf8',
+      platBody: '#132442'
+    },
+    {
+      name: 'Sector 02 — Sky Foundry',
+      desc: 'Moving ferries, vertical pistons, sawblades & mid-air transfers',
+      color: '#fb923c',
+      bgTop: '#160d09',
+      bgBot: '#29150d',
+      accent: '#fb923c',
+      platTop: '#fb923c',
+      platBody: '#2b1b14'
+    },
+    {
+      name: 'Sector 03 — Pulse Grid',
+      desc: 'Crumbling bridges, rhythmic phase platforms & high-tempo chains',
+      color: '#e879f9',
+      bgTop: '#140921',
+      bgBot: '#23103a',
+      accent: '#e879f9',
+      platTop: '#e879f9',
+      platBody: '#26143b'
+    },
+    {
+      name: 'Sector 04 — Cryo Spire',
+      desc: 'Spiked chimneys, precision ricochets & double-speed chasms',
+      color: '#2dd4bf',
+      bgTop: '#07171c',
+      bgBot: '#0d2932',
+      accent: '#2dd4bf',
+      platTop: '#2dd4bf',
+      platBody: '#112c36'
+    },
+    {
+      name: 'Sector 05 — Apex Citadel',
+      desc: 'Master gauntlets combining every mechanic up to the Golden Summit',
+      color: '#facc15',
+      bgTop: '#161108',
+      bgBot: '#261b0b',
+      accent: '#facc15',
+      platTop: '#facc15',
+      platBody: '#2b2212'
+    }
+  ];
+
+  // Compact declarative builders (all y values in platforms are top-left; spawn/goal/cp use floor Y!)
+  const p = (x, y, w, h = 28) => ({ type: 'solid', x, y, w, h });
+  const mv = (x, y, w, h, dx, dy, speed = 1.2, phase = 0) => ({ type: 'moving', x, y, w, h, dx, dy, speed, phase });
+  const cr = (x, y, w, h = 22, delay = 0.52, respawn = 1.9) => ({ type: 'crumble', x, y, w, h, delay, respawn });
+  const ph = (x, y, w, h = 22, group = 0, period = 1.55) => ({ type: 'phase', x, y, w, h, group, period });
+  const bn = (x, y, w = 52, power = 980) => ({ type: 'bounce', x, y: y - 16, w, h: 16, power });
+  const sp = (x, y, w = 110, dir = 1) => ({ type: 'speed', x, y, w, h: 24, dir });
+  const spk = (x, y, w, dir = 'up') => {
+    if (dir === 'up') return { x, y: y - 18, w, h: 18, dir };
+    if (dir === 'down') return { x, y, w, h: 18, dir };
+    if (dir === 'left') return { x: x - 18, y, w: 18, h: w, dir };
+    return { x, y, w: 18, h: w, dir };
+  };
+  const saw = (x, y, r = 20, dx = 0, dy = 0, speed = 1.4, phase = 0) => ({ x, y, r, dx, dy, speed, phase });
+  const cp = (x, y) => ({ x, y });
+
+  function makeStage(id, name, sector, cfg) {
+    return {
+      id,
+      name,
+      sector,
+      hint: cfg.hint || '',
+      spawn: cfg.spawn,
+      goal: cfg.goal,
+      platforms: cfg.platforms || [],
+      spikes: cfg.spikes || [],
+      saws: cfg.saws || [],
+      checkpoints: cfg.checkpoints || []
+    };
+  }
+
+  /*
+   * Physics Reach Reference:
+   * - Normal jump max height: 122px -> safe step-up <= 95px
+   * - Normal jump flat gap: 226px -> safe gap <= 185px (challenging <= 210px)
+   * - Speed-boosted flat gap: 361px -> safe boosted gap 220..305px
+   * - Bounce pad (980): 246px height -> safe climb <= 205px
+   * - Bounce pad (1120): 321px height -> safe climb <= 265px
+   * - Wall-jump shaft width: 110..180px
+   */
+  const STAGES = [
+    // ================= SECTOR 1: NEON ROOFTOPS (1-10) =================
+    makeStage(1, 'First Stride', 0, {
+      hint: 'Move & Jump to reach the glowing portal',
+      spawn: { x: 80, y: 420 },
+      goal: { x: 1160, y: 340 },
+      platforms: [
+        p(20, 420, 260, 120),
+        p(370, 420, 180, 120),
+        p(640, 380, 190, 160),
+        p(920, 340, 310, 200)
+      ]
+    }),
+
+    makeStage(2, 'Mind the Gap', 0, {
+      hint: 'Hold Jump longer for higher leaps over spikes',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1320, y: 340 },
+      platforms: [
+        p(20, 440, 220, 120),
+        p(340, 410, 200, 150),
+        p(650, 380, 240, 180),
+        p(1000, 380, 150, 180),
+        p(1230, 340, 180, 220)
+      ],
+      spikes: [
+        spk(745, 380, 48, 'up')
+      ]
+    }),
+
+    makeStage(3, 'Stairway Ascent', 0, {
+      spawn: { x: 70, y: 500 },
+      goal: { x: 1350, y: 260 },
+      platforms: [
+        p(20, 500, 200, 100),
+        p(290, 430, 150, 170),
+        p(510, 360, 150, 240),
+        p(730, 290, 190, 310),
+        p(1020, 330, 160, 270),
+        p(1260, 260, 180, 340)
+      ],
+      spikes: [
+        spk(805, 290, 44, 'up')
+      ],
+      checkpoints: [cp(890, 290)]
+    }),
+
+    makeStage(4, 'Spike Alley', 0, {
+      hint: 'Touch Checkpoints to save your respawn position',
+      spawn: { x: 70, y: 420 },
+      goal: { x: 1580, y: 380 },
+      platforms: [
+        p(20, 420, 480, 140),
+        p(590, 390, 420, 170),
+        p(1110, 420, 220, 140),
+        p(1420, 380, 240, 180)
+      ],
+      spikes: [
+        spk(200, 420, 50, 'up'),
+        spk(360, 420, 50, 'up'),
+        spk(700, 390, 54, 'up'),
+        spk(860, 390, 54, 'up'),
+        spk(1190, 420, 48, 'up')
+      ],
+      checkpoints: [cp(625, 390)]
+    }),
+
+    makeStage(5, 'Springboard', 0, {
+      hint: 'Bounce Pads launch you high into the air',
+      spawn: { x: 70, y: 480 },
+      goal: { x: 1290, y: 200 },
+      platforms: [
+        p(20, 480, 320, 120),
+        bn(250, 480, 56, 980),
+        p(390, 310, 280, 290),
+        bn(590, 310, 56, 980),
+        p(730, 150, 170, 32),
+        p(990, 230, 150, 32),
+        p(1210, 200, 170, 32)
+      ],
+      spikes: [
+        spk(480, 310, 44, 'up')
+      ],
+      checkpoints: [cp(430, 310)]
+    }),
+
+    makeStage(6, 'Split Roofs', 0, {
+      hint: 'High route is faster; low route has a wider safety net',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1520, y: 340 },
+      platforms: [
+        p(20, 440, 240, 160),
+        // Upper route
+        p(330, 360, 120, 26),
+        p(530, 290, 120, 26),
+        p(740, 290, 130, 26),
+        p(960, 320, 140, 26),
+        // Lower route
+        p(340, 470, 200, 130),
+        p(620, 470, 220, 130),
+        p(920, 440, 220, 160),
+        // Merge
+        p(1230, 390, 140, 210),
+        p(1440, 340, 170, 260)
+      ],
+      spikes: [
+        spk(420, 470, 48, 'up'),
+        spk(710, 470, 52, 'up'),
+        spk(1010, 440, 48, 'up')
+      ],
+      checkpoints: [cp(1260, 390)]
+    }),
+
+    makeStage(7, 'Skyward Shaft', 0, {
+      hint: 'Slide on walls and press Jump to Wall-Jump up!',
+      spawn: { x: 80, y: 540 },
+      goal: { x: 930, y: 140 },
+      platforms: [
+        p(20, 540, 340, 80),
+        p(200, 140, 36, 320),   // Left chimney wall (bottom at 460 -> walk under!)
+        p(360, 180, 36, 440),   // Right chimney wall
+        p(396, 180, 204, 28),
+        p(680, 180, 130, 28),
+        p(880, 140, 160, 28)
+      ],
+      checkpoints: [cp(440, 180)]
+    }),
+
+    makeStage(8, 'Twin Towers', 0, {
+      spawn: { x: 70, y: 500 },
+      goal: { x: 1380, y: 200 },
+      platforms: [
+        p(20, 500, 370, 100),
+        // Tower 1 wall-jump shaft
+        p(240, 180, 34, 240),
+        p(390, 220, 34, 380),
+        p(424, 220, 190, 32),
+        // Gap to Tower 2
+        p(710, 260, 160, 32),
+        p(950, 340, 140, 260),
+        bn(1020, 340, 54, 1000),
+        p(1160, 200, 310, 34)
+      ],
+      spikes: [
+        spk(500, 220, 48, 'up'),
+        spk(1240, 200, 48, 'up')
+      ],
+      checkpoints: [cp(450, 220), cp(970, 340)]
+    }),
+
+    makeStage(9, 'Overdrive Strip', 0, {
+      hint: 'Speed Zones boost your sprint for huge leaps',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1700, y: 380 },
+      platforms: [
+        p(20, 440, 200, 140),
+        sp(220, 440, 160, 1),
+        p(650, 440, 220, 140),
+        sp(870, 440, 170, 1),
+        p(1320, 410, 150, 170),
+        p(1560, 380, 220, 200)
+      ],
+      spikes: [
+        spk(740, 440, 48, 'up')
+      ],
+      checkpoints: [cp(685, 440)]
+    }),
+
+    makeStage(10, 'Skyline Sprint', 0, {
+      spawn: { x: 70, y: 480 },
+      goal: { x: 1960, y: 200 },
+      platforms: [
+        p(20, 480, 240, 120),
+        p(350, 440, 180, 160),
+        bn(450, 440, 52, 980),
+        p(590, 270, 200, 30),
+        // Wall-jump rise with safe entry floor
+        p(830, 340, 170, 30),
+        p(860, 80, 32, 180),
+        p(1000, 160, 32, 260),
+        p(1032, 240, 190, 30),
+        // Boost finale
+        sp(1222, 240, 150, 1),
+        p(1640, 260, 180, 30),
+        p(1900, 200, 160, 30)
+      ],
+      spikes: [
+        spk(400, 440, 40, 'up'),
+        spk(680, 270, 44, 'up'),
+        spk(1710, 260, 48, 'up')
+      ],
+      checkpoints: [cp(620, 270), cp(1070, 240)]
+    }),
+
+    // ================= SECTOR 2: SKY FOUNDRY (11-20) =================
+    makeStage(11, 'Heavy Ferry', 1, {
+      hint: 'Ride moving foundry platforms across wide chasms',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1560, y: 380 },
+      platforms: [
+        p(20, 440, 220, 140),
+        mv(300, 430, 130, 26, 230, 0, 1.15),
+        p(710, 410, 200, 170),
+        mv(970, 400, 130, 26, 250, 0, 1.35, 1.2),
+        p(1430, 380, 220, 200)
+      ],
+      checkpoints: [cp(750, 410)]
+    }),
+
+    makeStage(12, 'Piston Lift', 1, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 1280, y: 180 },
+      platforms: [
+        p(20, 520, 240, 100),
+        mv(310, 500, 120, 26, 0, -210, 1.2),
+        p(490, 290, 220, 32),
+        mv(770, 340, 120, 26, 0, -170, 1.35, 0.8),
+        p(960, 180, 160, 32),
+        p(1210, 180, 160, 32)
+      ],
+      spikes: [
+        spk(580, 290, 52, 'up'),
+        spk(1030, 180, 44, 'up')
+      ],
+      checkpoints: [cp(520, 290)]
+    }),
+
+    makeStage(13, 'Conveyor Run', 1, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1760, y: 340 },
+      platforms: [
+        p(20, 440, 210, 140),
+        mv(290, 430, 110, 24, 180, 0, 1.4),
+        p(640, 400, 150, 180),
+        mv(850, 380, 110, 24, 210, -40, 1.35, 1.4),
+        p(1230, 350, 170, 230),
+        mv(1460, 350, 105, 24, 150, 0, 1.5, 0.5),
+        p(1720, 340, 160, 240)
+      ],
+      spikes: [
+        spk(695, 400, 40, 'up'),
+        spk(1300, 350, 44, 'up')
+      ],
+      checkpoints: [cp(660, 400), cp(1255, 350)]
+    }),
+
+    makeStage(14, 'Bounce Foundry', 1, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 1620, y: 200 },
+      platforms: [
+        p(20, 520, 260, 100),
+        bn(200, 520, 54, 1020),
+        p(340, 340, 160, 28),
+        bn(430, 340, 54, 1020),
+        p(580, 180, 180, 28),
+        p(860, 320, 200, 28),
+        bn(990, 320, 54, 1050),
+        p(1160, 180, 180, 28),
+        p(1440, 200, 250, 28)
+      ],
+      spikes: [
+        spk(650, 180, 48, 'up'),
+        spk(920, 320, 44, 'up'),
+        spk(1240, 180, 44, 'up')
+      ],
+      checkpoints: [cp(610, 180), cp(1190, 180)]
+    }),
+
+    makeStage(15, 'Pendulum Bridges', 1, {
+      spawn: { x: 70, y: 420 },
+      goal: { x: 1680, y: 340 },
+      platforms: [
+        p(20, 420, 220, 160),
+        mv(290, 410, 120, 24, 180, 0, 1.4, 0),
+        mv(560, 370, 120, 24, 180, 0, 1.4, Math.PI),
+        p(900, 360, 190, 220),
+        mv(1150, 380, 115, 24, 170, -60, 1.5, 0.4),
+        p(1500, 340, 250, 240)
+      ],
+      spikes: [
+        spk(970, 360, 48, 'up')
+      ],
+      checkpoints: [cp(930, 360)]
+    }),
+
+    makeStage(16, 'Vertical Smelter', 1, {
+      spawn: { x: 70, y: 560 },
+      goal: { x: 1080, y: 120 },
+      platforms: [
+        p(20, 560, 330, 80),
+        p(200, 160, 32, 320),
+        p(350, 200, 32, 440),
+        p(382, 200, 180, 30),
+        mv(620, 250, 110, 24, 0, -130, 1.35),
+        p(790, 140, 150, 28),
+        p(1020, 120, 160, 28)
+      ],
+      spikes: [
+        spk(450, 200, 48, 'up'),
+        spk(850, 140, 40, 'up')
+      ],
+      checkpoints: [cp(410, 200)]
+    }),
+
+    makeStage(17, 'Turbo Catwalk', 1, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1860, y: 340 },
+      platforms: [
+        p(20, 440, 180, 140),
+        sp(200, 440, 150, 1),
+        mv(600, 430, 140, 26, 190, 0, 1.15),
+        p(980, 410, 180, 170),
+        sp(1160, 410, 150, 1),
+        p(1560, 380, 130, 200),
+        p(1780, 340, 180, 240)
+      ],
+      spikes: [
+        spk(1050, 410, 44, 'up')
+      ],
+      checkpoints: [cp(1010, 410)]
+    }),
+
+    makeStage(18, 'Sawtooth Alley', 1, {
+      hint: 'Watch the rotating sawblades and time your hops',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1620, y: 380 },
+      platforms: [
+        p(20, 440, 450, 140),
+        p(550, 400, 420, 180),
+        p(1060, 400, 280, 180),
+        p(1430, 380, 260, 200)
+      ],
+      saws: [
+        saw(290, 410, 20, 0, -70, 2.0),
+        saw(710, 370, 22, 110, 0, 1.7),
+        saw(1190, 355, 22, 0, -80, 2.1, 1.0)
+      ],
+      checkpoints: [cp(585, 400), cp(1090, 400)]
+    }),
+
+    makeStage(19, 'Double Lift', 1, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 1580, y: 180 },
+      platforms: [
+        p(20, 520, 220, 100),
+        mv(290, 500, 110, 24, 0, -180, 1.3),
+        p(470, 320, 200, 30),
+        mv(730, 320, 120, 24, 180, 0, 1.4),
+        p(1080, 320, 190, 30),
+        mv(1330, 320, 110, 24, 0, -140, 1.45, 0.7),
+        p(1510, 180, 170, 30)
+      ],
+      spikes: [
+        spk(550, 320, 48, 'up'),
+        spk(1150, 320, 48, 'up')
+      ],
+      saws: [
+        saw(910, 265, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(500, 320), cp(1105, 320)]
+    }),
+
+    makeStage(20, 'Forge Gauntlet', 1, {
+      spawn: { x: 70, y: 500 },
+      goal: { x: 2140, y: 220 },
+      platforms: [
+        p(20, 500, 220, 120),
+        mv(290, 490, 120, 24, 170, 0, 1.4),
+        p(640, 470, 220, 150),
+        bn(780, 470, 54, 1020),
+        p(920, 300, 220, 30),
+        sp(1140, 300, 140, 1),
+        p(1520, 300, 180, 30),
+        mv(1760, 320, 115, 24, 140, -100, 1.4),
+        p(2060, 220, 180, 30)
+      ],
+      spikes: [
+        spk(700, 470, 44, 'up'),
+        spk(1000, 300, 44, 'up')
+      ],
+      saws: [
+        saw(470, 430, 20, 0, -60, 1.8),
+        saw(1610, 250, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(665, 470), cp(950, 300), cp(1550, 300)]
+    }),
+
+    // ================= SECTOR 3: PULSE GRID (21-30) =================
+    makeStage(21, 'Fragile Glass', 2, {
+      hint: 'Purple glass tiles shatter shortly after you step on them!',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1520, y: 360 },
+      platforms: [
+        p(20, 440, 220, 140),
+        cr(320, 420, 110, 22),
+        cr(510, 390, 110, 22),
+        p(700, 390, 180, 190),
+        cr(960, 380, 110, 22),
+        cr(1150, 360, 110, 22),
+        p(1350, 360, 240, 220)
+      ],
+      checkpoints: [cp(740, 390)]
+    }),
+
+    makeStage(22, 'Phase Shift', 2, {
+      hint: 'Phase platforms blink on a steady rhythm — watch the pulse!',
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1540, y: 340 },
+      platforms: [
+        p(20, 440, 220, 140),
+        ph(320, 420, 120, 22, 0, 1.6),
+        ph(520, 390, 120, 22, 1, 1.6),
+        p(720, 390, 180, 190),
+        ph(980, 370, 120, 22, 0, 1.5),
+        ph(1180, 340, 120, 22, 1, 1.5),
+        p(1390, 340, 230, 240)
+      ],
+      checkpoints: [cp(760, 390)]
+    }),
+
+    makeStage(23, 'Shatter Run', 2, {
+      spawn: { x: 70, y: 420 },
+      goal: { x: 1700, y: 340 },
+      platforms: [
+        p(20, 420, 200, 160),
+        cr(290, 420, 95, 22, 0.42),
+        cr(450, 400, 95, 22, 0.42),
+        cr(610, 380, 95, 22, 0.42),
+        p(780, 380, 180, 200),
+        cr(1030, 380, 90, 22, 0.40),
+        cr(1190, 360, 90, 22, 0.40),
+        cr(1350, 340, 90, 22, 0.40),
+        p(1520, 340, 260, 240)
+      ],
+      spikes: [
+        spk(850, 380, 44, 'up')
+      ],
+      checkpoints: [cp(810, 380)]
+    }),
+
+    makeStage(24, 'Metronome', 2, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 1380, y: 180 },
+      platforms: [
+        p(20, 520, 210, 100),
+        ph(300, 460, 110, 22, 0, 1.45),
+        ph(470, 390, 110, 22, 1, 1.45),
+        ph(640, 320, 110, 22, 0, 1.45),
+        p(820, 290, 180, 30),
+        ph(1070, 240, 110, 22, 1, 1.45),
+        p(1260, 180, 200, 30)
+      ],
+      spikes: [
+        spk(900, 290, 44, 'up')
+      ],
+      checkpoints: [cp(850, 290)]
+    }),
+
+    makeStage(25, 'Wall & Fall', 2, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1200, y: 160 },
+      platforms: [
+        p(20, 540, 320, 80),
+        p(190, 160, 32, 300),
+        p(340, 200, 32, 420),
+        cr(372, 240, 120, 22),
+        p(560, 240, 170, 30),
+        cr(800, 220, 110, 22),
+        cr(970, 190, 100, 22),
+        p(1140, 160, 160, 30)
+      ],
+      checkpoints: [cp(590, 240)]
+    }),
+
+    makeStage(26, 'Pulse Express', 2, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1780, y: 360 },
+      platforms: [
+        p(20, 440, 180, 140),
+        sp(200, 440, 150, 1),
+        ph(600, 420, 130, 22, 0, 1.65),
+        p(820, 400, 190, 180),
+        sp(1010, 400, 150, 1),
+        cr(1400, 380, 120, 22),
+        p(1600, 360, 260, 220)
+      ],
+      spikes: [
+        spk(890, 400, 48, 'up')
+      ],
+      checkpoints: [cp(850, 400)]
+    }),
+
+    makeStage(27, 'Bounce & Blink', 2, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 1520, y: 180 },
+      platforms: [
+        p(20, 520, 240, 100),
+        bn(190, 520, 54, 1000),
+        ph(330, 350, 130, 22, 0, 1.6),
+        p(540, 330, 180, 30),
+        bn(650, 330, 54, 1000),
+        ph(790, 180, 130, 22, 1, 1.6),
+        cr(1010, 190, 120, 22),
+        p(1220, 210, 160, 30),
+        p(1460, 180, 160, 30)
+      ],
+      checkpoints: [cp(575, 330), cp(1250, 210)]
+    }),
+
+    makeStage(28, 'Razor Grid', 2, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1680, y: 360 },
+      platforms: [
+        p(20, 440, 230, 140),
+        cr(330, 430, 120, 22),
+        cr(530, 410, 120, 22),
+        p(740, 400, 200, 180),
+        cr(1020, 390, 115, 22),
+        cr(1220, 370, 115, 22),
+        p(1430, 360, 320, 220)
+      ],
+      saws: [
+        saw(480, 370, 20, 0, -75, 1.8),
+        saw(840, 355, 20, 0, 0, 0),
+        saw(1170, 325, 20, 0, -70, 2.0, 1.1)
+      ],
+      checkpoints: [cp(770, 400)]
+    }),
+
+    makeStage(29, 'Crossroads', 2, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1740, y: 200 },
+      platforms: [
+        p(20, 540, 200, 80),
+        ph(290, 470, 110, 22, 0, 1.5),
+        ph(460, 390, 110, 22, 1, 1.5),
+        p(650, 350, 180, 30),
+        mv(890, 340, 120, 24, 190, 0, 1.45),
+        p(1240, 320, 170, 30),
+        bn(1340, 320, 52, 980),
+        cr(1470, 200, 115, 22),
+        p(1660, 200, 180, 30)
+      ],
+      checkpoints: [cp(685, 350), cp(1270, 320)]
+    }),
+
+    makeStage(30, 'Glitch Core', 2, {
+      spawn: { x: 70, y: 480 },
+      goal: { x: 2060, y: 180 },
+      platforms: [
+        p(20, 480, 200, 120),
+        ph(290, 460, 105, 22, 0, 1.45),
+        cr(470, 430, 105, 22),
+        ph(650, 400, 105, 22, 1, 1.45),
+        p(830, 400, 190, 200),
+        bn(950, 400, 54, 1040),
+        // Wall-jump exit with catch floor
+        p(1050, 320, 160, 30),
+        p(1070, 60, 32, 180),
+        p(1210, 140, 32, 240),
+        p(1242, 220, 180, 30),
+        cr(1490, 210, 105, 22, 0.42),
+        ph(1670, 200, 105, 22, 0, 1.45),
+        p(1860, 180, 280, 30)
+      ],
+      spikes: [
+        spk(880, 400, 44, 'up'),
+        spk(1930, 180, 48, 'up')
+      ],
+      saws: [
+        saw(1340, 165, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(855, 400), cp(1275, 220)]
+    }),
+
+    // ================= SECTOR 4: CRYO SPIRE (31-40) =================
+    makeStage(31, 'Frost Chimney', 3, {
+      hint: 'Avoid the spiked wall panels as you wall-jump upward',
+      spawn: { x: 70, y: 580 },
+      goal: { x: 860, y: 120 },
+      platforms: [
+        p(20, 580, 340, 60),
+        p(210, 120, 32, 380),
+        p(360, 160, 32, 480),
+        p(392, 160, 200, 30),
+        cr(660, 140, 100, 22),
+        p(820, 120, 150, 30)
+      ],
+      spikes: [
+        spk(242, 340, 56, 'right'),
+        spk(360, 240, 56, 'left')
+      ],
+      checkpoints: [cp(430, 160)]
+    }),
+
+    makeStage(32, 'Glacier Leap', 3, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1860, y: 360 },
+      platforms: [
+        p(20, 440, 180, 140),
+        sp(200, 440, 155, 1),
+        p(620, 420, 190, 160),
+        sp(810, 420, 155, 1),
+        p(1230, 390, 170, 190),
+        cr(1480, 375, 105, 22),
+        p(1680, 360, 260, 220)
+      ],
+      spikes: [
+        spk(680, 420, 48, 'up'),
+        spk(1295, 390, 44, 'up')
+      ],
+      checkpoints: [cp(650, 420), cp(1255, 390)]
+    }),
+
+    makeStage(33, 'Frozen Pendulum', 3, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1740, y: 340 },
+      platforms: [
+        p(20, 440, 200, 140),
+        mv(280, 420, 115, 24, 210, 0, 1.45),
+        p(650, 390, 190, 190),
+        mv(900, 380, 115, 24, 220, -40, 1.55, 1.0),
+        p(1280, 340, 180, 240),
+        mv(1510, 340, 100, 24, 110, 0, 1.6),
+        p(1700, 340, 160, 240)
+      ],
+      saws: [
+        saw(440, 360, 20, 0, -65, 1.9),
+        saw(1080, 310, 22, 0, 0, 0),
+        saw(1370, 290, 18, 0, 0, 0)
+      ],
+      checkpoints: [cp(685, 390), cp(1310, 340)]
+    }),
+
+    makeStage(34, 'Crystal Cascade', 3, {
+      spawn: { x: 70, y: 180 },
+      goal: { x: 1620, y: 240 },
+      platforms: [
+        p(20, 180, 220, 30),
+        p(320, 260, 150, 28),
+        p(550, 360, 160, 28),
+        p(790, 470, 210, 130),
+        bn(920, 470, 56, 1080),
+        p(1080, 260, 180, 30),
+        cr(1340, 250, 110, 22),
+        p(1540, 240, 200, 30)
+      ],
+      spikes: [
+        spk(375, 260, 40, 'up'),
+        spk(610, 360, 40, 'up'),
+        spk(840, 470, 44, 'up'),
+        spk(1150, 260, 44, 'up')
+      ],
+      checkpoints: [cp(815, 470), cp(1110, 260)]
+    }),
+
+    makeStage(35, 'Shatter Ascent', 3, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1460, y: 160 },
+      platforms: [
+        p(20, 540, 200, 80),
+        cr(290, 480, 105, 22),
+        cr(460, 410, 105, 22),
+        cr(630, 340, 105, 22),
+        p(810, 300, 180, 30),
+        cr(1060, 240, 100, 22),
+        cr(1230, 190, 100, 22),
+        p(1400, 160, 180, 30)
+      ],
+      saws: [
+        saw(510, 355, 20, 130, 0, 1.7),
+        saw(1140, 185, 20, 100, 0, 1.9, 1.2)
+      ],
+      checkpoints: [cp(845, 300)]
+    }),
+
+    makeStage(36, 'Mirage Bridges', 3, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1840, y: 340 },
+      platforms: [
+        p(20, 440, 200, 140),
+        ph(290, 420, 110, 22, 0, 1.45),
+        mv(470, 400, 115, 24, 170, 0, 1.45),
+        p(800, 390, 180, 190),
+        ph(1050, 370, 110, 22, 1, 1.45),
+        mv(1230, 360, 115, 24, 180, -30, 1.5, 0.8),
+        ph(1570, 340, 110, 22, 0, 1.45),
+        p(1760, 340, 200, 240)
+      ],
+      spikes: [
+        spk(870, 390, 44, 'up')
+      ],
+      checkpoints: [cp(830, 390)]
+    }),
+
+    makeStage(37, 'Ricochet', 3, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1420, y: 160 },
+      platforms: [
+        p(20, 540, 330, 80),
+        p(210, 220, 32, 240),
+        p(350, 260, 32, 360),
+        p(382, 260, 180, 30),
+        bn(500, 260, 52, 1020),
+        // Bounce into opposite wall-jump with catch floor!
+        p(600, 340, 160, 30),
+        p(620, 60, 32, 200),
+        p(760, 120, 32, 250),
+        p(792, 220, 200, 30),
+        cr(1060, 200, 105, 22),
+        cr(1230, 180, 105, 22),
+        p(1390, 160, 160, 30)
+      ],
+      spikes: [
+        spk(425, 260, 44, 'up')
+      ],
+      checkpoints: [cp(400, 260), cp(830, 220)]
+    }),
+
+    makeStage(38, 'Hyperspeed Gap', 3, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 2040, y: 340 },
+      platforms: [
+        p(20, 440, 170, 140),
+        sp(190, 440, 150, 1),
+        p(600, 420, 100, 160),
+        sp(700, 420, 150, 1),
+        p(1120, 400, 170, 180),
+        sp(1290, 400, 150, 1),
+        ph(1700, 370, 120, 22, 0, 1.6),
+        p(1920, 340, 220, 240)
+      ],
+      spikes: [
+        spk(1190, 400, 44, 'up')
+      ],
+      saws: [
+        saw(470, 365, 20, 0, 0, 0),
+        saw(990, 345, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(1150, 400)]
+    }),
+
+    makeStage(39, 'Spire Crown', 3, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 2040, y: 160 },
+      platforms: [
+        p(20, 540, 220, 80),
+        mv(290, 520, 110, 24, 0, -180, 1.4),
+        p(470, 340, 200, 30),
+        cr(740, 320, 105, 22),
+        ph(910, 290, 105, 22, 0, 1.45),
+        p(1090, 290, 180, 30),
+        bn(1200, 290, 52, 1040),
+        p(1330, 120, 32, 170),
+        p(1470, 160, 190, 30),
+        mv(1720, 180, 110, 24, 160, 0, 1.5),
+        p(1990, 160, 180, 30)
+      ],
+      spikes: [
+        spk(545, 340, 48, 'up'),
+        spk(1550, 160, 48, 'up')
+      ],
+      saws: [
+        saw(1840, 125, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(500, 340), cp(1120, 290), cp(1500, 160)]
+    }),
+
+    makeStage(40, 'Zero Kelvin', 3, {
+      spawn: { x: 70, y: 500 },
+      goal: { x: 2180, y: 180 },
+      platforms: [
+        p(20, 500, 190, 120),
+        sp(210, 500, 140, 1),
+        ph(600, 470, 110, 22, 0, 1.4),
+        cr(780, 430, 105, 22, 0.42),
+        p(950, 400, 190, 200),
+        bn(1070, 400, 54, 1040),
+        p(1200, 220, 170, 30),
+        mv(1430, 220, 110, 24, 170, 0, 1.55),
+        p(1760, 210, 170, 30),
+        ph(1990, 190, 105, 22, 1, 1.4),
+        p(2140, 180, 160, 30)
+      ],
+      spikes: [
+        spk(1000, 400, 44, 'up'),
+        spk(1270, 220, 44, 'up')
+      ],
+      saws: [
+        saw(1600, 160, 20, 0, 0, 0),
+        saw(1845, 160, 18, 0, 0, 0)
+      ],
+      checkpoints: [cp(975, 400), cp(1225, 220), cp(1790, 210)]
+    }),
+
+    // ================= SECTOR 5: APEX CITADEL (41-50) =================
+    makeStage(41, 'Citadel Gates', 4, {
+      spawn: { x: 70, y: 440 },
+      goal: { x: 1860, y: 320 },
+      platforms: [
+        p(20, 440, 180, 140),
+        cr(270, 420, 95, 22, 0.38),
+        cr(430, 390, 95, 22, 0.38),
+        p(600, 390, 160, 190),
+        sp(760, 390, 150, 1),
+        p(1170, 370, 210, 210),
+        cr(1460, 350, 100, 22, 0.38),
+        ph(1630, 330, 100, 22, 0, 1.35),
+        p(1800, 320, 190, 260)
+      ],
+      spikes: [
+        spk(660, 390, 44, 'up'),
+        spk(1260, 370, 52, 'up')
+      ],
+      checkpoints: [cp(625, 390), cp(1200, 370)]
+    }),
+
+    makeStage(42, 'Twin Pistons', 4, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1620, y: 180 },
+      platforms: [
+        p(20, 540, 200, 80),
+        mv(280, 520, 105, 24, 0, -180, 1.5, 0),
+        p(450, 340, 160, 30),
+        mv(670, 340, 105, 24, 0, -160, 1.55, 1.2),
+        p(840, 180, 180, 30),
+        mv(1080, 220, 110, 24, 170, 0, 1.6),
+        p(1410, 200, 110, 30),
+        p(1580, 180, 150, 30)
+      ],
+      saws: [
+        saw(395, 390, 20, 0, 0, 0),
+        saw(785, 230, 20, 0, 0, 0),
+        saw(1240, 165, 20, 0, -60, 2.0)
+      ],
+      spikes: [
+        spk(515, 340, 40, 'up'),
+        spk(915, 180, 44, 'up')
+      ],
+      checkpoints: [cp(475, 340), cp(870, 180)]
+    }),
+
+    makeStage(43, 'Phase Elevator', 4, {
+      spawn: { x: 70, y: 460 },
+      goal: { x: 1760, y: 320 },
+      platforms: [
+        p(20, 460, 200, 140),
+        mv(280, 440, 110, 24, 190, 0, 1.5),
+        ph(630, 400, 110, 22, 0, 1.35),
+        p(820, 380, 180, 200),
+        ph(1070, 360, 105, 22, 1, 1.35),
+        mv(1240, 350, 110, 24, 180, -30, 1.6, 0.6),
+        p(1580, 320, 260, 260)
+      ],
+      spikes: [
+        spk(890, 380, 44, 'up'),
+        spk(1650, 320, 44, 'up')
+      ],
+      saws: [
+        saw(440, 375, 20, 0, 0, 0),
+        saw(1400, 280, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(850, 380)]
+    }),
+
+    makeStage(44, 'Wall Dancer', 4, {
+      spawn: { x: 70, y: 560 },
+      goal: { x: 1460, y: 140 },
+      platforms: [
+        p(20, 560, 330, 60),
+        p(210, 140, 32, 340),
+        p(350, 180, 32, 440),
+        p(382, 180, 170, 30),
+        bn(490, 180, 52, 920),
+        p(620, 220, 170, 30),
+        p(840, 320, 160, 30),
+        p(860, 60, 32, 180),
+        p(1000, 100, 32, 240),
+        p(1032, 180, 170, 30),
+        cr(1260, 160, 95, 22, 0.38),
+        p(1410, 140, 160, 30)
+      ],
+      spikes: [
+        spk(242, 360, 56, 'right'),
+        spk(350, 260, 56, 'left'),
+        spk(892, 170, 48, 'right')
+      ],
+      checkpoints: [cp(415, 180), cp(1065, 180)]
+    }),
+
+    makeStage(45, 'Velocity Trial', 4, {
+      spawn: { x: 70, y: 460 },
+      goal: { x: 2060, y: 260 },
+      platforms: [
+        p(20, 460, 170, 140),
+        sp(190, 460, 150, 1),
+        cr(600, 430, 110, 22, 0.40),
+        p(790, 410, 170, 190),
+        bn(900, 410, 52, 1020),
+        p(1040, 230, 170, 30),
+        sp(1210, 230, 145, 1),
+        ph(1610, 240, 110, 22, 0, 1.4),
+        cr(1790, 250, 105, 22, 0.40),
+        p(1980, 260, 180, 30)
+      ],
+      spikes: [
+        spk(835, 410, 40, 'up'),
+        spk(1110, 230, 44, 'up')
+      ],
+      saws: [
+        saw(470, 385, 20, 0, 0, 0),
+        saw(1480, 180, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(815, 410), cp(1070, 230)]
+    }),
+
+    makeStage(46, 'Sawmill Spire', 4, {
+      spawn: { x: 70, y: 580 },
+      goal: { x: 1180, y: 120 },
+      platforms: [
+        p(20, 580, 240, 60),
+        p(320, 500, 150, 26),
+        p(160, 410, 140, 26),
+        p(340, 320, 160, 26),
+        p(560, 250, 180, 28),
+        cr(810, 210, 100, 22, 0.40),
+        ph(970, 165, 100, 22, 0, 1.35),
+        p(1130, 120, 160, 28)
+      ],
+      saws: [
+        saw(260, 450, 20, 140, 0, 1.8),
+        saw(220, 360, 20, 150, 0, 1.9, 1.5),
+        saw(440, 265, 20, 130, 0, 2.0, 0.7),
+        saw(890, 155, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(595, 250)]
+    }),
+
+    makeStage(47, 'Fracture Bridge', 4, {
+      spawn: { x: 70, y: 420 },
+      goal: { x: 2040, y: 340 },
+      platforms: [
+        p(20, 420, 190, 160),
+        cr(280, 410, 90, 22, 0.36),
+        ph(440, 395, 95, 22, 0, 1.35),
+        cr(605, 380, 90, 22, 0.36),
+        ph(765, 365, 95, 22, 1, 1.35),
+        p(940, 365, 190, 215),
+        cr(1200, 360, 90, 22, 0.35),
+        cr(1360, 350, 90, 22, 0.35),
+        ph(1520, 345, 95, 22, 0, 1.3),
+        cr(1690, 340, 90, 22, 0.35),
+        p(1860, 340, 260, 240)
+      ],
+      spikes: [
+        spk(1020, 365, 48, 'up'),
+        spk(1930, 340, 44, 'up')
+      ],
+      saws: [
+        saw(525, 340, 18, 0, 0, 0),
+        saw(1440, 295, 18, 0, 0, 0)
+      ],
+      checkpoints: [cp(970, 365)]
+    }),
+
+    makeStage(48, 'Apex Vault', 4, {
+      spawn: { x: 70, y: 540 },
+      goal: { x: 1940, y: 160 },
+      platforms: [
+        p(20, 540, 230, 80),
+        bn(180, 540, 52, 1050),
+        p(320, 350, 160, 28),
+        bn(420, 350, 52, 1040),
+        ph(560, 180, 115, 22, 0, 1.4),
+        p(760, 180, 190, 30),
+        sp(950, 180, 145, 1),
+        p(1350, 210, 170, 30),
+        bn(1460, 210, 52, 940),
+        p(1560, 260, 150, 30),
+        p(1580, 40, 32, 140),
+        p(1710, 90, 32, 170),
+        p(1742, 160, 280, 30)
+      ],
+      spikes: [
+        spk(840, 180, 44, 'up'),
+        spk(1400, 210, 40, 'up'),
+        spk(1820, 160, 44, 'up')
+      ],
+      checkpoints: [cp(790, 180), cp(1375, 210)]
+    }),
+
+    makeStage(49, 'Penultimate Trial', 4, {
+      spawn: { x: 70, y: 520 },
+      goal: { x: 2260, y: 180 },
+      platforms: [
+        p(20, 520, 190, 100),
+        mv(270, 500, 105, 24, 170, -60, 1.55),
+        p(600, 440, 180, 160),
+        cr(850, 410, 95, 22, 0.36),
+        ph(1010, 370, 95, 22, 0, 1.35),
+        p(1180, 350, 190, 250),
+        bn(1300, 350, 52, 1040),
+        p(1440, 180, 170, 30),
+        sp(1610, 180, 140, 1),
+        mv(1980, 200, 105, 24, 120, 0, 1.65),
+        p(2210, 180, 170, 30)
+      ],
+      spikes: [
+        spk(670, 440, 44, 'up'),
+        spk(1240, 350, 44, 'up'),
+        spk(1510, 180, 44, 'up')
+      ],
+      saws: [
+        saw(430, 415, 20, 0, 0, 0),
+        saw(1870, 135, 20, 0, 0, 0)
+      ],
+      checkpoints: [cp(630, 440), cp(1210, 350), cp(1470, 180)]
+    }),
+
+    makeStage(50, 'Summit of Light', 4, {
+      hint: 'Final Stage! Ascend the Apex Citadel to claim victory!',
+      spawn: { x: 70, y: 560 },
+      goal: { x: 2560, y: 120 },
+      platforms: [
+        p(20, 560, 200, 60),
+        sp(220, 560, 140, 1),
+        cr(600, 520, 95, 22, 0.36),
+        ph(760, 480, 100, 22, 0, 1.35),
+        p(930, 460, 190, 160),
+        bn(1050, 460, 52, 1040),
+        // Wall-jump tower section with catch floor
+        p(1150, 460, 170, 30),
+        p(1180, 160, 32, 220),
+        p(1320, 200, 32, 260),
+        p(1352, 260, 180, 30),
+        // Foundry moving bridge
+        mv(1590, 260, 105, 24, 170, -40, 1.6),
+        p(1920, 220, 180, 30),
+        // Final pulse & speed finish
+        cr(2160, 200, 95, 22, 0.36),
+        ph(2315, 160, 95, 22, 1, 1.35),
+        p(2480, 120, 200, 30)
+      ],
+      spikes: [
+        spk(990, 460, 44, 'up'),
+        spk(1212, 280, 48, 'right'),
+        spk(1420, 260, 44, 'up'),
+        spk(1995, 220, 44, 'up')
+      ],
+      saws: [
+        saw(480, 485, 20, 0, 0, 0),
+        saw(1750, 185, 20, 0, -55, 1.9),
+        saw(2240, 130, 18, 0, 0, 0)
+      ],
+      checkpoints: [cp(960, 460), cp(1380, 260), cp(1950, 220)]
+    })
+  ];
+
+  /* =========================================================================
+   * 4. DOM REFERENCES & SCREEN MANAGEMENT
+   * ========================================================================= */
+  const screens = {
+    device: document.getElementById('screen-device'),
+    stages: document.getElementById('screen-stages'),
+    game: document.getElementById('screen-game')
+  };
+
+  const els = {
+    deviceSummary: document.getElementById('device-save-summary'),
+    stageProgressPill: document.getElementById('stage-progress-pill'),
+    labelDeviceMode: document.getElementById('label-device-mode'),
+    btnUnlockAll: document.getElementById('btn-unlock-all'),
+    btnSoundStages: document.getElementById('btn-sound-stages'),
+    btnPlayContinue: document.getElementById('btn-play-continue'),
+    stageGridContainer: document.getElementById('stage-grid-container'),
+    canvas: document.getElementById('game-canvas'),
+    hudStageNum: document.getElementById('hud-stage-num'),
+    hudStageName: document.getElementById('hud-stage-name'),
+    hudDeaths: document.getElementById('hud-deaths'),
+    hudTimer: document.getElementById('hud-timer'),
+    hudBtnRestart: document.getElementById('hud-btn-restart'),
+    hudBtnStages: document.getElementById('hud-btn-stages'),
+    hudBtnDevice: document.getElementById('hud-btn-device'),
+    hudBtnSound: document.getElementById('hud-btn-sound'),
+    touchControls: document.getElementById('touch-controls'),
+    touchDpad: document.getElementById('touch-dpad'),
+    touchLeft: document.getElementById('touch-left'),
+    touchRight: document.getElementById('touch-right'),
+    touchJump: document.getElementById('touch-jump'),
+    hintToast: document.getElementById('hint-toast'),
+    clearModal: document.getElementById('clear-modal'),
+    modalKicker: document.getElementById('modal-kicker'),
+    modalTitle: document.getElementById('modal-title'),
+    modalTime: document.getElementById('modal-time'),
+    modalBestBadge: document.getElementById('modal-best-badge'),
+    modalDeaths: document.getElementById('modal-deaths'),
+    modalBtnNext: document.getElementById('modal-btn-next'),
+    modalBtnReplay: document.getElementById('modal-btn-replay'),
+    modalBtnStages: document.getElementById('modal-btn-stages')
+  };
+
+  let activeScreen = 'device';
+
+  function showScreen(name) {
+    activeScreen = name;
+    Object.keys(screens).forEach((k) => {
+      screens[k].classList.toggle('active', k === name);
+    });
+    if (name === 'stages') {
+      renderStageSelect();
+    }
+    syncDeviceUI();
+    syncSoundUI();
+  }
+
+  function syncDeviceUI() {
+    const isPhone = save.deviceMode === 'phone';
+    document.body.classList.toggle('phone-mode', isPhone);
+    const label = isPhone ? 'Mode: Phone' : 'Mode: PC';
+    els.labelDeviceMode.textContent = label;
+    els.hudBtnDevice.textContent = label;
+    els.touchControls.classList.toggle('active', isPhone && activeScreen === 'game');
+  }
+
+  function syncSoundUI() {
+    const txt = save.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+    els.btnSoundStages.textContent = txt;
+    els.hudBtnSound.textContent = save.soundEnabled ? '🔊 ON' : '🔇 OFF';
+  }
+
+  function formatTime(ms) {
+    const total = Math.max(0, Math.floor(ms));
+    const mins = Math.floor(total / 60000);
+    const secs = Math.floor((total % 60000) / 1000);
+    const cs = Math.floor((total % 1000) / 10);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+  }
+
+  /* =========================================================================
+   * 5. STAGE SELECT UI
+   * ========================================================================= */
+  function renderStageSelect() {
+    const clearedCount = Object.keys(save.completed).length;
+    els.stageProgressPill.textContent = `${clearedCount} / 50 Cleared`;
+    els.btnUnlockAll.textContent = `Unlock All (Test Mode): ${save.unlockAll ? 'ON' : 'OFF'}`;
+    els.btnUnlockAll.classList.toggle('btn-toggle-on', save.unlockAll);
+
+    const continueStage = Math.min(50, save.unlockedStage);
+    els.btnPlayContinue.textContent = clearedCount >= 50
+      ? 'Play Stage 50 →'
+      : `Play / Continue (Stage ${continueStage}) →`;
+
+    const frag = document.createDocumentFragment();
+    SECTORS.forEach((sec, sIdx) => {
+      const block = document.createElement('div');
+      block.className = 'sector-block';
+
+      const head = document.createElement('div');
+      head.className = 'sector-head';
+      head.innerHTML = `
+        <div class="sector-title">
+          <span class="sector-dot" style="background:${sec.color}"></span>
+          <span>${sec.name}</span>
+        </div>
+        <span class="sector-desc">${sec.desc}</span>
+      `;
+      block.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'stage-grid';
+
+      const sectorStages = STAGES.filter((st) => st.sector === sIdx);
+      sectorStages.forEach((st) => {
+        const unlocked = save.unlockAll || st.id <= save.unlockedStage;
+        const record = save.completed[st.id];
+        const isCurrent = st.id === save.unlockedStage && !record;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stage-tile';
+        btn.style.setProperty('--sector-color', sec.color);
+        if (!unlocked) btn.classList.add('locked');
+        if (record) btn.classList.add('cleared');
+        if (isCurrent) btn.classList.add('current');
+        btn.disabled = !unlocked;
+
+        const numStr = String(st.id).padStart(2, '0');
+        const badgeHtml = record
+          ? '<span class="tile-badge ok">✓ CLEAR</span>'
+          : (unlocked ? '' : '<span class="tile-badge lock">🔒</span>');
+        const metaHtml = record
+          ? `${formatTime(record.bestTimeMs)} · ${record.minDeaths}☠`
+          : (unlocked ? 'Ready' : 'Locked');
+
+        btn.innerHTML = `
+          <div class="tile-top">
+            <span class="tile-num">#${numStr}</span>
+            ${badgeHtml}
+          </div>
+          <div class="tile-name">${st.name}</div>
+          <div class="tile-meta">${metaHtml}</div>
+        `;
+
+        btn.addEventListener('click', () => {
+          AudioFX.click();
+          startStage(st.id);
+        });
+        grid.appendChild(btn);
+      });
+
+      block.appendChild(grid);
+      frag.appendChild(block);
+    });
+
+    els.stageGridContainer.innerHTML = '';
+    els.stageGridContainer.appendChild(frag);
+  }
+
+  /* =========================================================================
+   * 6. INPUT SYSTEM (KEYBOARD + MULTI-TOUCH POINTER)
+   * ========================================================================= */
+  const Input = {
+    keys: new Set(),
+    touchLeft: false,
+    touchRight: false,
+    touchJump: false,
+    jumpPressedEdge: false,
+    prevJumpHeld: false,
+
+    isLeft() {
+      return this.touchLeft || this.keys.has('KeyA') || this.keys.has('ArrowLeft');
+    },
+    isRight() {
+      return this.touchRight || this.keys.has('KeyD') || this.keys.has('ArrowRight');
+    },
+    isJumpHeld() {
+      return this.touchJump || this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.keys.has('Space');
+    },
+    clearAll() {
+      this.keys.clear();
+      this.touchLeft = false;
+      this.touchRight = false;
+      this.touchJump = false;
+      this.jumpPressedEdge = false;
+      this.prevJumpHeld = false;
+      els.touchLeft.classList.remove('pressed');
+      els.touchRight.classList.remove('pressed');
+      els.touchJump.classList.remove('pressed');
+    }
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (activeScreen !== 'game') return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+    AudioFX.unlock();
+
+    if (els.clearModal.classList.contains('active')) {
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        handleModalNext();
+      } else if (e.code === 'KeyR') {
+        e.preventDefault();
+        startStage(game.stage.id);
+      }
+      return;
+    }
+
+    if (e.code === 'KeyR' && !e.repeat) {
+      AudioFX.click();
+      startStage(game.stage.id);
+      return;
+    }
+    if (e.code === 'Escape' && !e.repeat) {
+      leaveToStageSelect();
+      return;
+    }
+
+    if (!Input.keys.has(e.code)) {
+      Input.keys.add(e.code);
+      if (e.code === 'KeyW' || e.code === 'ArrowUp' || e.code === 'Space') {
+        Input.jumpPressedEdge = true;
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('keyup', (e) => {
+    Input.keys.delete(e.code);
+  });
+
+  window.addEventListener('blur', () => Input.clearAll());
+
+  // Multi-touch D-pad + Jump button using Pointer Events
+  const dpadPointers = new Map(); // pointerId -> 'left' | 'right'
+  const jumpPointers = new Set();
+
+  function updateDpadState() {
+    let l = false;
+    let r = false;
+    for (const dir of dpadPointers.values()) {
+      if (dir === 'left') l = true;
+      if (dir === 'right') r = true;
+    }
+    Input.touchLeft = l;
+    Input.touchRight = r;
+    els.touchLeft.classList.toggle('pressed', l);
+    els.touchRight.classList.toggle('pressed', r);
+  }
+
+  function classifyDpadPointer(clientX) {
+    const rectL = els.touchLeft.getBoundingClientRect();
+    const rectR = els.touchRight.getBoundingClientRect();
+    const mid = (rectL.right + rectR.left) * 0.5;
+    return clientX < mid ? 'left' : 'right';
+  }
+
+  els.touchDpad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    AudioFX.unlock();
+    try { els.touchDpad.setPointerCapture(e.pointerId); } catch {}
+    dpadPointers.set(e.pointerId, classifyDpadPointer(e.clientX));
+    updateDpadState();
+  });
+
+  els.touchDpad.addEventListener('pointermove', (e) => {
+    if (!dpadPointers.has(e.pointerId)) return;
+    e.preventDefault();
+    dpadPointers.set(e.pointerId, classifyDpadPointer(e.clientX));
+    updateDpadState();
+  });
+
+  const endDpadPointer = (e) => {
+    if (!dpadPointers.has(e.pointerId)) return;
+    dpadPointers.delete(e.pointerId);
+    updateDpadState();
+  };
+  els.touchDpad.addEventListener('pointerup', endDpadPointer);
+  els.touchDpad.addEventListener('pointercancel', endDpadPointer);
+
+  els.touchJump.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    AudioFX.unlock();
+    try { els.touchJump.setPointerCapture(e.pointerId); } catch {}
+    if (!jumpPointers.has(e.pointerId)) {
+      jumpPointers.add(e.pointerId);
+      if (!Input.touchJump) {
+        Input.jumpPressedEdge = true;
+      }
+      Input.touchJump = true;
+      els.touchJump.classList.add('pressed');
+    }
+  });
+
+  const endJumpPointer = (e) => {
+    jumpPointers.delete(e.pointerId);
+    Input.touchJump = jumpPointers.size > 0;
+    els.touchJump.classList.toggle('pressed', Input.touchJump);
+  };
+  els.touchJump.addEventListener('pointerup', endJumpPointer);
+  els.touchJump.addEventListener('pointercancel', endJumpPointer);
+  document.addEventListener('contextmenu', (e) => {
+    if (activeScreen === 'game') e.preventDefault();
+  });
+
+  /* =========================================================================
+   * 7. PHYSICS, PARTICLES, CAMERA & GAMEPLAY ENGINE
+   * ========================================================================= */
+  const PHYS = {
+    PW: 24,
+    PH: 36,
+    GRAVITY: 1950,
+    MAX_FALL: 920,
+    WALL_SLIDE_MAX: 145,
+    JUMP_V: -690,
+    WALL_JUMP_VY: -660,
+    WALL_JUMP_VX: 340,
+    MAX_VX: 320,
+    BOOST_VX: 510,
+    GROUND_ACCEL: 2900,
+    GROUND_DECEL: 3200,
+    AIR_ACCEL: 2100,
+    AIR_DECEL: 1100,
+    COYOTE: 0.11,
+    JUMP_BUF: 0.12,
+    WALL_COYOTE: 0.10,
+    FIXED_DT: 1 / 120
+  };
+
+  const ctx = els.canvas.getContext('2d');
+  let viewW = 1280;
+  let viewH = 720;
+  let dpr = 1;
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    els.canvas.width = Math.round(viewW * dpr);
+    els.canvas.height = Math.round(viewH * dpr);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const game = {
+    running: false,
+    cleared: false,
+    stage: STAGES[0],
+    sector: SECTORS[0],
+    runtimePlats: [],
+    runtimeSaws: [],
+    activatedCheckpoints: new Set(),
+    respawn: { x: 80, y: 420 },
+    deaths: 0,
+    timerMs: 0,
+    stageTimeSec: 0,
+    bounds: { minX: 0, maxX: 1600, minY: 0, maxY: 700 },
+    particles: [],
+    trail: [],
+    popups: [],
+    shake: 0,
+    deadFreeze: 0,
+    cam: { x: 0, y: 0 },
+    player: null
+  };
+
+  function createPlayer(spawnX, spawnY) {
+    return {
+      x: spawnX - PHYS.PW * 0.5,
+      y: spawnY - PHYS.PH,
+      w: PHYS.PW,
+      h: PHYS.PH,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      grounded: false,
+      standingOn: null,
+      coyote: 0,
+      jumpBuf: 0,
+      wallDir: 0,
+      wallCoyote: 0,
+      lastWallDir: 0,
+      wallLock: 0,
+      speedTimer: 0,
+      speedDir: 0,
+      squashX: 1,
+      squashY: 1,
+      runAnim: 0
+    };
+  }
+
+  function spawnParticles(x, y, color, count, speed = 180, spread = Math.PI * 2, baseAngle = 0) {
+    for (let i = 0; i < count; i++) {
+      const a = baseAngle + (Math.random() - 0.5) * spread;
+      const spd = speed * (0.4 + Math.random() * 0.8);
+      game.particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.25 + Math.random() * 0.3,
+        maxLife: 0.55,
+        size: 2.5 + Math.random() * 3.5,
+        color
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color = '#fff') {
+    game.popups.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+  }
+
+  function computeStageBounds(stage) {
+    let minX = 0;
+    let maxX = Math.max(stage.goal.x + 260, 1200);
+    let minY = -80;
+    let maxY = 660;
+    for (const pl of stage.platforms) {
+      const dx = Math.max(0, pl.dx || 0);
+      const dy = Math.max(0, pl.dy || 0);
+      const ndy = Math.min(0, pl.dy || 0);
+      minX = Math.min(minX, pl.x - 100);
+      maxX = Math.max(maxX, pl.x + pl.w + dx + 220);
+      minY = Math.min(minY, pl.y + ndy - 160);
+      maxY = Math.max(maxY, pl.y + pl.h + dy + 160);
+    }
+    minY = Math.min(minY, stage.goal.y - 240);
+    maxY = Math.max(maxY, stage.spawn.y + 180);
+    return { minX, maxX, minY, maxY };
+  }
+
+  let hintTimeout = null;
+  function showHint(text) {
+    clearTimeout(hintTimeout);
+    if (!text) {
+      els.hintToast.classList.remove('visible');
+      return;
+    }
+    els.hintToast.textContent = text;
+    els.hintToast.classList.add('visible');
+    hintTimeout = setTimeout(() => {
+      els.hintToast.classList.remove('visible');
+    }, 4500);
+  }
+
+  function startStage(stageId) {
+    const stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
+    game.stage = stage;
+    game.sector = SECTORS[stage.sector];
+    game.running = true;
+    game.cleared = false;
+    game.deaths = 0;
+    game.timerMs = 0;
+    game.stageTimeSec = 0;
+    game.deadFreeze = 0;
+    game.shake = 0;
+    game.particles = [];
+    game.trail = [];
+    game.popups = [];
+    game.activatedCheckpoints = new Set();
+    game.respawn = { x: stage.spawn.x, y: stage.spawn.y };
+    game.bounds = computeStageBounds(stage);
+
+    game.runtimePlats = stage.platforms.map((pl, idx) => ({
+      ...pl,
+      idx,
+      baseX: pl.x,
+      baseY: pl.y,
+      dxFrame: 0,
+      dyFrame: 0,
+      active: true,
+      ghostPlayer: false,
+      crumbleState: 'idle', // idle | shaking | gone
+      crumbleTimer: 0,
+      bounceCompress: 0
+    }));
+
+    game.runtimeSaws = stage.saws.map((s) => ({
+      ...s,
+      baseX: s.x,
+      baseY: s.y,
+      angle: 0
+    }));
+
+    game.player = createPlayer(stage.spawn.x, stage.spawn.y);
+    snapCameraToPlayer();
+
+    els.clearModal.classList.remove('active');
+    els.hudStageNum.textContent = `Stage ${stage.id} / 50`;
+    els.hudStageName.textContent = stage.name;
+    els.hudDeaths.textContent = '0';
+    els.hudTimer.textContent = '00:00.00';
+
+    Input.clearAll();
+    showScreen('game');
+    showHint(stage.hint);
+  }
+
+  function leaveToStageSelect() {
+    game.running = false;
+    els.clearModal.classList.remove('active');
+    showHint('');
+    Input.clearAll();
+    showScreen('stages');
+  }
+
+  function snapCameraToPlayer() {
+    const pObj = game.player;
+    const targetX = pObj.x + pObj.w * 0.5 - viewW * 0.42;
+    const targetY = pObj.y + pObj.h * 0.5 - viewH * 0.54;
+    game.cam.x = clampCamX(targetX);
+    game.cam.y = clampCamY(targetY);
+  }
+
+  function clampCamX(x) {
+    const maxScrollX = Math.max(game.bounds.minX, game.bounds.maxX - viewW);
+    return Math.max(game.bounds.minX, Math.min(maxScrollX, x));
+  }
+
+  function clampCamY(y) {
+    const maxScrollY = Math.max(game.bounds.minY, game.bounds.maxY - viewH);
+    return Math.max(game.bounds.minY, Math.min(maxScrollY, y));
+  }
+
+  function aabbOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  }
+
+  function isPlatSolidForPlayer(pl, player) {
+    if (!pl.active) return false;
+    if (pl.ghostPlayer) {
+      if (aabbOverlap(player.x, player.y, player.w, player.h, pl.x, pl.y, pl.w, pl.h)) {
+        return false;
+      }
+      pl.ghostPlayer = false;
+    }
+    return true;
+  }
+
+  function killPlayer() {
+    if (game.deadFreeze > 0 || game.cleared) return;
+    game.deaths += 1;
+    els.hudDeaths.textContent = String(game.deaths);
+    game.deadFreeze = 0.30;
+    game.shake = 10;
+    AudioFX.death();
+
+    const pObj = game.player;
+    spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h * 0.5, '#f87171', 22, 280);
+    spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h * 0.5, '#ffffff', 8, 190);
+  }
+
+  function respawnPlayer() {
+    // Reset crumbling platforms so player never respawns over missing bridge
+    for (const pl of game.runtimePlats) {
+      if (pl.type === 'crumble') {
+        pl.active = true;
+        pl.crumbleState = 'idle';
+        pl.crumbleTimer = 0;
+        pl.ghostPlayer = false;
+      }
+    }
+    game.player = createPlayer(game.respawn.x, game.respawn.y);
+    game.trail = [];
+    spawnParticles(game.respawn.x, game.respawn.y - 18, game.sector.accent, 14, 150);
+  }
+
+  function completeStage() {
+    if (game.cleared) return;
+    game.cleared = true;
+    game.running = false;
+    AudioFX.clear();
+
+    const st = game.stage;
+    const pObj = game.player;
+    spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h * 0.5, '#4ade80', 32, 260);
+    spawnParticles(st.goal.x, st.goal.y - 34, '#facc15', 24, 220);
+
+    const prev = save.completed[st.id];
+    const isNewBest = !prev || game.timerMs < prev.bestTimeMs;
+    save.completed[st.id] = {
+      bestTimeMs: prev ? Math.min(prev.bestTimeMs, Math.round(game.timerMs)) : Math.round(game.timerMs),
+      minDeaths: prev ? Math.min(prev.minDeaths, game.deaths) : game.deaths
+    };
+    if (st.id >= save.unlockedStage && st.id < 50) {
+      save.unlockedStage = st.id + 1;
+    }
+    persistSave();
+
+    els.modalKicker.textContent = st.id === 50 ? 'ALL 50 STAGES COMPLETE!' : `Sector 0${st.sector + 1} · Stage Clear`;
+    els.modalTitle.textContent = st.id === 50 ? 'Apex Citadel Conquered!' : `${st.id}. ${st.name}`;
+    els.modalTime.textContent = formatTime(game.timerMs);
+    els.modalDeaths.textContent = String(game.deaths);
+    els.modalBestBadge.style.display = isNewBest ? 'inline-block' : 'none';
+    els.modalBtnNext.textContent = st.id < 50 ? `Next: Stage ${st.id + 1} →` : 'Back to Stage Select →';
+    els.clearModal.classList.add('active');
+  }
+
+  function updateMovingAndTimedObjects(dt) {
+    const t = game.stageTimeSec;
+    const pObj = game.player;
+
+    for (const pl of game.runtimePlats) {
+      pl.dxFrame = 0;
+      pl.dyFrame = 0;
+
+      if (pl.bounceCompress > 0) {
+        pl.bounceCompress = Math.max(0, pl.bounceCompress - dt * 5);
+      }
+
+      if (pl.type === 'moving') {
+        const prevX = pl.x;
+        const prevY = pl.y;
+        const wave = 0.5 - 0.5 * Math.cos(t * pl.speed + (pl.phase || 0));
+        pl.x = pl.baseX + (pl.dx || 0) * wave;
+        pl.y = pl.baseY + (pl.dy || 0) * wave;
+        pl.dxFrame = pl.x - prevX;
+        pl.dyFrame = pl.y - prevY;
+      } else if (pl.type === 'crumble') {
+        if (pl.crumbleState === 'shaking') {
+          pl.crumbleTimer -= dt;
+          if (pl.crumbleTimer <= 0) {
+            pl.crumbleState = 'gone';
+            pl.active = false;
+            pl.crumbleTimer = pl.respawn || 1.9;
+            spawnParticles(pl.x + pl.w * 0.5, pl.y + pl.h * 0.5, '#e879f9', 12, 140);
+          }
+        } else if (pl.crumbleState === 'gone') {
+          pl.crumbleTimer -= dt;
+          if (pl.crumbleTimer <= 0) {
+            pl.crumbleState = 'idle';
+            pl.active = true;
+            if (pObj && aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, pl.x, pl.y, pl.w, pl.h)) {
+              pl.ghostPlayer = true;
+            }
+          }
+        }
+      } else if (pl.type === 'phase') {
+        const period = pl.period || 1.55;
+        const cycle = Math.floor(t / period) % 2;
+        const shouldBeActive = cycle === (pl.group || 0);
+        if (shouldBeActive && !pl.active) {
+          pl.active = true;
+          if (pObj && aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, pl.x, pl.y, pl.w, pl.h)) {
+            pl.ghostPlayer = true;
+          }
+        } else {
+          pl.active = shouldBeActive;
+        }
+      }
+    }
+
+    for (const s of game.runtimeSaws) {
+      s.angle += dt * 7.5;
+      if (s.dx || s.dy) {
+        const wave = 0.5 - 0.5 * Math.cos(t * (s.speed || 1.5) + (s.phase || 0));
+        s.x = s.baseX + (s.dx || 0) * wave;
+        s.y = s.baseY + (s.dy || 0) * wave;
+      }
+    }
+  }
+
+  function stepPhysics(dt) {
+    game.stageTimeSec += dt;
+    updateMovingAndTimedObjects(dt);
+
+    // Update particles & popups even during death freeze
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const pt = game.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 420 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) game.particles.splice(i, 1);
+    }
+
+    for (let i = game.popups.length - 1; i >= 0; i--) {
+      const pop = game.popups[i];
+      pop.y -= 28 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) game.popups.splice(i, 1);
+    }
+
+    if (game.shake > 0) {
+      game.shake = Math.max(0, game.shake - dt * 32);
+    }
+
+    if (game.deadFreeze > 0) {
+      game.deadFreeze -= dt;
+      if (game.deadFreeze <= 0) {
+        respawnPlayer();
+      }
+      return;
+    }
+
+    game.timerMs += dt * 1000;
+    const pObj = game.player;
+
+    // Carry player on moving platform from previous frame
+    if (pObj.grounded && pObj.standingOn && pObj.standingOn.active) {
+      const carry = pObj.standingOn;
+      if (carry.dxFrame !== 0) {
+        pObj.x += carry.dxFrame;
+        for (const pl of game.runtimePlats) {
+          if (pl === carry || !isPlatSolidForPlayer(pl, pObj)) continue;
+          if (aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, pl.x, pl.y, pl.w, pl.h)) {
+            if (carry.dxFrame > 0) pObj.x = pl.x - pObj.w;
+            else pObj.x = pl.x + pl.w;
+          }
+        }
+      }
+      if (carry.dyFrame !== 0) {
+        pObj.y += carry.dyFrame;
+      }
+    }
+
+    // Read input
+    const moveDir = (Input.isRight() ? 1 : 0) - (Input.isLeft() ? 1 : 0);
+    const jumpHeld = Input.isJumpHeld();
+
+    if (Input.jumpPressedEdge) {
+      pObj.jumpBuf = PHYS.JUMP_BUF;
+      Input.jumpPressedEdge = false;
+    } else if (pObj.jumpBuf > 0) {
+      pObj.jumpBuf = Math.max(0, pObj.jumpBuf - dt);
+    }
+
+    // Variable jump height cut on release
+    if (!jumpHeld && Input.prevJumpHeld && pObj.vy < -120) {
+      pObj.vy *= 0.48;
+    }
+    Input.prevJumpHeld = jumpHeld;
+
+    if (moveDir !== 0 && pObj.wallLock <= 0) {
+      pObj.facing = moveDir;
+    }
+
+    // Horizontal acceleration
+    if (pObj.speedTimer > 0) {
+      pObj.speedTimer = Math.max(0, pObj.speedTimer - dt);
+    }
+    const maxSpeed = pObj.speedTimer > 0 ? PHYS.BOOST_VX : PHYS.MAX_VX;
+    const accel = pObj.grounded ? PHYS.GROUND_ACCEL : PHYS.AIR_ACCEL;
+    const decel = pObj.grounded ? PHYS.GROUND_DECEL : PHYS.AIR_DECEL;
+
+    if (pObj.wallLock > 0) {
+      pObj.wallLock = Math.max(0, pObj.wallLock - dt);
+    } else if (moveDir !== 0) {
+      const target = moveDir * maxSpeed;
+      if (pObj.vx < target) {
+        pObj.vx = Math.min(target, pObj.vx + accel * dt);
+      } else if (pObj.vx > target) {
+        // Preserve speed-boost momentum in air unless actively reversing
+        const rate = (pObj.speedTimer > 0 && Math.sign(pObj.vx) === moveDir) ? 450 : accel;
+        pObj.vx = Math.max(target, pObj.vx - rate * dt);
+      }
+    } else {
+      if (pObj.vx > 0) pObj.vx = Math.max(0, pObj.vx - decel * dt);
+      else if (pObj.vx < 0) pObj.vx = Math.min(0, pObj.vx + decel * dt);
+    }
+
+    // Coyote & Wall coyote timers
+    if (pObj.grounded) {
+      pObj.coyote = PHYS.COYOTE;
+    } else {
+      pObj.coyote = Math.max(0, pObj.coyote - dt);
+    }
+
+    if (pObj.wallDir !== 0 && !pObj.grounded) {
+      pObj.wallCoyote = PHYS.WALL_COYOTE;
+      pObj.lastWallDir = pObj.wallDir;
+    } else {
+      pObj.wallCoyote = Math.max(0, pObj.wallCoyote - dt);
+    }
+
+    // Execute Jump (Ground/Coyote OR Wall-Jump)
+    if (pObj.jumpBuf > 0) {
+      if (pObj.coyote > 0) {
+        pObj.vy = PHYS.JUMP_V;
+        pObj.grounded = false;
+        pObj.standingOn = null;
+        pObj.coyote = 0;
+        pObj.jumpBuf = 0;
+        pObj.squashX = 0.78;
+        pObj.squashY = 1.26;
+        AudioFX.jump();
+        spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h, '#e2e8f0', 7, 130, Math.PI, -Math.PI * 0.5);
+      } else if (pObj.wallCoyote > 0 && pObj.lastWallDir !== 0) {
+        pObj.vy = PHYS.WALL_JUMP_VY;
+        pObj.vx = -pObj.lastWallDir * PHYS.WALL_JUMP_VX;
+        pObj.facing = -pObj.lastWallDir;
+        pObj.wallLock = 0.13;
+        pObj.wallCoyote = 0;
+        pObj.jumpBuf = 0;
+        pObj.squashX = 0.8;
+        pObj.squashY = 1.24;
+        AudioFX.wallJump();
+        const wx = pObj.lastWallDir > 0 ? pObj.x + pObj.w : pObj.x;
+        spawnParticles(wx, pObj.y + pObj.h * 0.5, game.sector.accent, 9, 150);
+      }
+    }
+
+    // Gravity & Wall-slide cap
+    pObj.vy = Math.min(PHYS.MAX_FALL, pObj.vy + PHYS.GRAVITY * dt);
+    if (!pObj.grounded && pObj.wallDir !== 0 && pObj.vy > 0 && moveDir === pObj.wallDir) {
+      pObj.vy = Math.min(pObj.vy, PHYS.WALL_SLIDE_MAX);
+      if (Math.random() < 0.3) {
+        const wx = pObj.wallDir > 0 ? pObj.x + pObj.w : pObj.x;
+        spawnParticles(wx, pObj.y + pObj.h * 0.65, 'rgba(226,232,240,0.75)', 1, 55);
+      }
+    }
+
+    // --- Move X and resolve ---
+    pObj.x += pObj.vx * dt;
+    pObj.wallDir = 0;
+
+    for (const pl of game.runtimePlats) {
+      if (!isPlatSolidForPlayer(pl, pObj)) continue;
+      if (aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, pl.x, pl.y, pl.w, pl.h)) {
+        if (pObj.vx > 0) {
+          pObj.x = pl.x - pObj.w;
+          pObj.vx = 0;
+          if (pl.h >= 30 && pObj.y + pObj.h > pl.y + 8 && pObj.y < pl.y + pl.h - 8) {
+            pObj.wallDir = 1;
+          }
+        } else if (pObj.vx < 0) {
+          pObj.x = pl.x + pl.w;
+          pObj.vx = 0;
+          if (pl.h >= 30 && pObj.y + pObj.h > pl.y + 8 && pObj.y < pl.y + pl.h - 8) {
+            pObj.wallDir = -1;
+          }
+        }
+      }
+    }
+
+    // Also detect wall touch by 1.5px probe when pressing against a tall wall
+    if (pObj.wallDir === 0 && !pObj.grounded) {
+      for (const pl of game.runtimePlats) {
+        if (pl.h < 30 || !isPlatSolidForPlayer(pl, pObj)) continue;
+        const vertOverlap = Math.min(pObj.y + pObj.h, pl.y + pl.h) - Math.max(pObj.y, pl.y);
+        if (vertOverlap >= 14) {
+          if (Math.abs((pObj.x + pObj.w) - pl.x) <= 1.8) {
+            pObj.wallDir = 1;
+            break;
+          }
+          if (Math.abs(pObj.x - (pl.x + pl.w)) <= 1.8) {
+            pObj.wallDir = -1;
+            break;
+          }
+        }
+      }
+    }
+
+    // --- Move Y and resolve ---
+    const wasGrounded = pObj.grounded;
+    const prevVy = pObj.vy;
+    pObj.y += pObj.vy * dt;
+    pObj.grounded = false;
+    pObj.standingOn = null;
+
+    for (const pl of game.runtimePlats) {
+      if (!isPlatSolidForPlayer(pl, pObj)) continue;
+      if (aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, pl.x, pl.y, pl.w, pl.h)) {
+        if (pObj.vy >= 0) {
+          pObj.y = pl.y - pObj.h;
+          pObj.vy = 0;
+          pObj.grounded = true;
+          pObj.standingOn = pl;
+
+          if (!wasGrounded && prevVy > 220) {
+            pObj.squashX = 1.24;
+            pObj.squashY = 0.78;
+            spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h, '#cbd5e1', 5, 95, Math.PI, -Math.PI * 0.5);
+          }
+
+          // Special floor interactions
+          if (pl.type === 'bounce') {
+            pObj.vy = -(pl.power || 980);
+            pObj.grounded = false;
+            pObj.standingOn = null;
+            pObj.coyote = 0;
+            pObj.squashX = 0.72;
+            pObj.squashY = 1.34;
+            pl.bounceCompress = 1;
+            game.shake = 4;
+            AudioFX.bounce();
+            spawnParticles(pl.x + pl.w * 0.5, pl.y, '#4ade80', 14, 210, Math.PI, -Math.PI * 0.5);
+          } else if (pl.type === 'speed') {
+            const boostDir = pl.dir !== 0 ? pl.dir : (moveDir !== 0 ? moveDir : pObj.facing);
+            if (pObj.speedTimer <= 0.05) {
+              AudioFX.speed();
+            }
+            pObj.speedTimer = 0.42;
+            pObj.speedDir = boostDir;
+            pObj.vx = boostDir * PHYS.BOOST_VX;
+            pObj.facing = boostDir;
+            if (Math.random() < 0.45) {
+              spawnParticles(pObj.x + pObj.w * 0.5, pObj.y + pObj.h, '#38bdf8', 2, 120);
+            }
+          } else if (pl.type === 'crumble' && pl.crumbleState === 'idle') {
+            pl.crumbleState = 'shaking';
+            pl.crumbleTimer = pl.delay || 0.52;
+          }
+        } else if (pObj.vy < 0) {
+          pObj.y = pl.y + pl.h;
+          pObj.vy = 0;
+        }
+      }
+    }
+
+    // Prevent walking off left edge of world
+    if (pObj.x < game.bounds.minX) {
+      pObj.x = game.bounds.minX;
+      pObj.vx = Math.max(0, pObj.vx);
+    }
+
+    // Recover squash & stretch smoothly
+    pObj.squashX += (1 - pObj.squashX) * Math.min(1, dt * 16);
+    pObj.squashY += (1 - pObj.squashY) * Math.min(1, dt * 16);
+    if (pObj.grounded && Math.abs(pObj.vx) > 25) {
+      pObj.runAnim += dt * (Math.abs(pObj.vx) * 0.045);
+    } else {
+      pObj.runAnim = 0;
+    }
+
+    // Motion trail
+    if (Math.abs(pObj.vx) > 250 || Math.abs(pObj.vy) > 450 || pObj.speedTimer > 0) {
+      game.trail.push({
+        x: pObj.x, y: pObj.y, w: pObj.w, h: pObj.h,
+        life: 0.14, color: pObj.speedTimer > 0 ? '#38bdf8' : game.sector.accent
+      });
+    }
+    for (let i = game.trail.length - 1; i >= 0; i--) {
+      game.trail[i].life -= dt;
+      if (game.trail[i].life <= 0) game.trail.splice(i, 1);
+    }
+
+    // Checkpoints
+    game.stage.checkpoints.forEach((c, idx) => {
+      if (game.activatedCheckpoints.has(idx)) return;
+      if (aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, c.x - 18, c.y - 52, 36, 52)) {
+        game.activatedCheckpoints.add(idx);
+        game.respawn = { x: c.x, y: c.y };
+        AudioFX.checkpoint();
+        spawnParticles(c.x, c.y - 34, '#4ade80', 18, 190);
+        addPopup(c.x, c.y - 54, 'CHECKPOINT', '#4ade80');
+      }
+    });
+
+    // Goal Portal
+    const g = game.stage.goal;
+    if (aabbOverlap(pObj.x, pObj.y, pObj.w, pObj.h, g.x - 22, g.y - 60, 44, 60)) {
+      completeStage();
+      return;
+    }
+
+    // Hazards: Spikes (with fair 4px forgiveness inset)
+    for (const s of game.stage.spikes) {
+      const padX = s.dir === 'up' || s.dir === 'down' ? 4 : 3;
+      const padY = s.dir === 'up' || s.dir === 'down' ? 4 : 4;
+      if (aabbOverlap(
+        pObj.x, pObj.y, pObj.w, pObj.h,
+        s.x + padX, s.y + padY, Math.max(4, s.w - padX * 2), Math.max(4, s.h - padY * 2)
+      )) {
+        killPlayer();
+        return;
+      }
+    }
+
+    // Hazards: Saws (circle vs AABB with forgiving 4px inset)
+    for (const s of game.runtimeSaws) {
+      const cx = Math.max(pObj.x, Math.min(s.x, pObj.x + pObj.w));
+      const cy = Math.max(pObj.y, Math.min(s.y, pObj.y + pObj.h));
+      const dx = s.x - cx;
+      const dy = s.y - cy;
+      const hitR = Math.max(6, s.r - 4);
+      if (dx * dx + dy * dy <= hitR * hitR) {
+        killPlayer();
+        return;
+      }
+    }
+
+    // Fall out of bounds
+    if (pObj.y > game.bounds.maxY + 40) {
+      killPlayer();
+    }
+  }
+
+  /* =========================================================================
+   * 8. RENDERER (CRISP DPR CANVAS, PARALLAX, PARTICLES, WORLD)
+   * ========================================================================= */
+  function drawBackground(sec) {
+    const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+    grad.addColorStop(0, sec.bgTop);
+    grad.addColorStop(1, sec.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Subtle parallax skyline silhouettes (Layer 1)
+    ctx.fillStyle = 'rgba(255,255,255,0.028)';
+    const step1 = 160;
+    const off1 = -((game.cam.x * 0.14) % step1);
+    for (let x = off1 - step1; x < viewW + step1; x += step1) {
+      const idx = Math.round((x - off1 + game.cam.x * 0.14) / step1);
+      const h = 110 + Math.abs(Math.sin(idx * 1.9)) * 180;
+      ctx.fillRect(x, viewH - h, step1 - 24, h);
+    }
+
+    // Subtle parallax grid / pillars (Layer 2)
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    const step2 = 240;
+    const off2 = -((game.cam.x * 0.32) % step2);
+    for (let x = off2 - step2; x < viewW + step2; x += step2) {
+      const idx = Math.round((x - off2 + game.cam.x * 0.32) / step2);
+      const h = 75 + Math.abs(Math.cos(idx * 2.3)) * 130;
+      ctx.fillRect(x + 20, viewH - h, 80, h);
+    }
+
+    // Faint horizon grid lines
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+    ctx.lineWidth = 1;
+    const gSize = 80;
+    const gx0 = -((game.cam.x * 0.5) % gSize);
+    const gy0 = -((game.cam.y * 0.5) % gSize);
+    ctx.beginPath();
+    for (let x = gx0; x < viewW; x += gSize) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, viewH);
+    }
+    for (let y = gy0; y < viewH; y += gSize) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(viewW, y);
+    }
+    ctx.stroke();
+  }
+
+  function drawPlatform(pl, sec) {
+    if (pl.type === 'phase' && !pl.active) {
+      // Ghost outline so player always sees where phase tile will appear
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(232, 121, 249, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
+      ctx.restore();
+      return;
+    }
+
+    if (pl.type === 'crumble' && pl.crumbleState === 'gone') {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.25)';
+      ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
+      ctx.restore();
+      return;
+    }
+
+    let drawX = pl.x;
+    let drawY = pl.y;
+    if (pl.type === 'crumble' && pl.crumbleState === 'shaking') {
+      drawX += (Math.random() - 0.5) * 4;
+      drawY += (Math.random() - 0.5) * 3;
+    }
+
+    if (pl.type === 'bounce') {
+      const comp = pl.bounceCompress * 6;
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(drawX, drawY + 6 + comp, pl.w, pl.h - 6 - comp);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(drawX - 2, drawY + comp, pl.w + 4, 7);
+      // Up arrow detail
+      ctx.fillStyle = '#bbf7d0';
+      const cx = drawX + pl.w * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, drawY - 6 + comp);
+      ctx.lineTo(cx - 7, drawY + 2 + comp);
+      ctx.lineTo(cx + 7, drawY + 2 + comp);
+      ctx.closePath();
+      ctx.fill();
+      return;
+    }
+
+    if (pl.type === 'speed') {
+      ctx.fillStyle = '#0c2d48';
+      ctx.fillRect(drawX, drawY, pl.w, pl.h);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(drawX, drawY, pl.w, 4);
+      // Animated chevrons
+      const shift = (game.stageTimeSec * 90 * (pl.dir || 1)) % 22;
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = drawX + 12 + shift; x < drawX + pl.w - 10; x += 22) {
+        if (x < drawX + 8) continue;
+        const d = pl.dir >= 0 ? 1 : -1;
+        ctx.moveTo(x - 5 * d, drawY + 8);
+        ctx.lineTo(x + 4 * d, drawY + 13);
+        ctx.lineTo(x - 5 * d, drawY + 18);
+      }
+      ctx.stroke();
+      return;
+    }
+
+    if (pl.type === 'phase') {
+      const period = pl.period || 1.55;
+      const rem = period - (game.stageTimeSec % period);
+      const blink = rem < 0.38 && Math.floor(rem * 18) % 2 === 0;
+      ctx.fillStyle = blink ? 'rgba(232, 121, 249, 0.4)' : '#4a1d6b';
+      ctx.fillRect(drawX, drawY, pl.w, pl.h);
+      ctx.fillStyle = blink ? '#f5d0fe' : '#e879f9';
+      ctx.fillRect(drawX, drawY, pl.w, 4);
+      return;
+    }
+
+    if (pl.type === 'crumble') {
+      ctx.fillStyle = pl.crumbleState === 'shaking' ? '#7e22ce' : '#3b1c5a';
+      ctx.fillRect(drawX, drawY, pl.w, pl.h);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillRect(drawX, drawY, pl.w, 4);
+      // Cracks
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(drawX + pl.w * 0.35, drawY + 4);
+      ctx.lineTo(drawX + pl.w * 0.42, drawY + 13);
+      ctx.lineTo(drawX + pl.w * 0.37, drawY + pl.h);
+      ctx.moveTo(drawX + pl.w * 0.72, drawY + 4);
+      ctx.lineTo(drawX + pl.w * 0.66, drawY + 15);
+      ctx.stroke();
+      return;
+    }
+
+    if (pl.type === 'moving') {
+      // Subtle rail line
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pl.baseX + pl.w * 0.5, pl.baseY + pl.h * 0.5);
+      ctx.lineTo(pl.baseX + (pl.dx || 0) + pl.w * 0.5, pl.baseY + (pl.dy || 0) + pl.h * 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#332018';
+      ctx.fillRect(drawX, drawY, pl.w, pl.h);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(drawX, drawY, pl.w, 4);
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
+      ctx.fillRect(drawX + 6, drawY + pl.h * 0.5 - 2, 8, 4);
+      ctx.fillRect(drawX + pl.w - 14, drawY + pl.h * 0.5 - 2, 8, 4);
+      return;
+    }
+
+    // Solid platform
+    ctx.fillStyle = sec.platBody;
+    ctx.fillRect(drawX, drawY, pl.w, pl.h);
+    ctx.fillStyle = sec.platTop;
+    ctx.fillRect(drawX, drawY, pl.w, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(drawX + 0.5, drawY + 0.5, pl.w - 1, pl.h - 1);
+  }
+
+  function drawSpikes(s) {
+    ctx.fillStyle = '#ef4444';
+    ctx.strokeStyle = '#fca5a5';
+    ctx.lineWidth = 1;
+
+    if (s.dir === 'up' || s.dir === 'down') {
+      const count = Math.max(1, Math.round(s.w / 14));
+      const tw = s.w / count;
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const sx = s.x + i * tw;
+        if (s.dir === 'up') {
+          ctx.moveTo(sx, s.y + s.h);
+          ctx.lineTo(sx + tw * 0.5, s.y);
+          ctx.lineTo(sx + tw, s.y + s.h);
+        } else {
+          ctx.moveTo(sx, s.y);
+          ctx.lineTo(sx + tw * 0.5, s.y + s.h);
+          ctx.lineTo(sx + tw, s.y);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const count = Math.max(1, Math.round(s.h / 14));
+      const th = s.h / count;
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const sy = s.y + i * th;
+        if (s.dir === 'left') {
+          ctx.moveTo(s.x + s.w, sy);
+          ctx.lineTo(s.x, sy + th * 0.5);
+          ctx.lineTo(s.x + s.w, sy + th);
+        } else {
+          ctx.moveTo(s.x, sy);
+          ctx.lineTo(s.x + s.w, sy + th * 0.5);
+          ctx.lineTo(s.x, sy + th);
+        }
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawSaw(s) {
+    if (s.dx || s.dy) {
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(s.baseX, s.baseY);
+      ctx.lineTo(s.baseX + (s.dx || 0), s.baseY + (s.dy || 0));
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.angle);
+    const teeth = 10;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const rad = i % 2 === 0 ? s.r : s.r * 0.68;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
+    ctx.strokeStyle = '#fecaca';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, s.r * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCheckpoint(c, idx) {
+    const active = game.activatedCheckpoints.has(idx);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(c.x - 2, c.y - 46, 4, 46);
+
+    const pulse = active ? Math.sin(game.stageTimeSec * 6) * 2 : 0;
+    ctx.fillStyle = active ? '#4ade80' : '#475569';
+    ctx.beginPath();
+    ctx.moveTo(c.x + 2, c.y - 46);
+    ctx.lineTo(c.x + 24 + pulse, c.y - 37);
+    ctx.lineTo(c.x + 2, c.y - 28);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawGoal(g) {
+    const cx = g.x;
+    const cy = g.y - 34;
+    const t = game.stageTimeSec;
+
+    // Outer glow
+    const radGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
+    radGrad.addColorStop(0, 'rgba(74, 222, 128, 0.55)');
+    radGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.2)');
+    radGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = radGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating portal ring
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 2.2);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([16, 8]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 19, 27, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner core
+    ctx.fillStyle = '#ecfdf5';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 10 + Math.sin(t * 5) * 1.5, 17 + Math.cos(t * 5) * 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base pedestal
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(cx - 20, g.y - 6, 40, 6);
+  }
+
+  function drawPlayer() {
+    if (game.deadFreeze > 0) return;
+    const pObj = game.player;
+
+    // Motion trail
+    for (const tr of game.trail) {
+      ctx.globalAlpha = Math.max(0, (tr.life / 0.14) * 0.35);
+      ctx.fillStyle = tr.color;
+      ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    const footX = pObj.x + pObj.w * 0.5;
+    const footY = pObj.y + pObj.h;
+    ctx.translate(footX, footY);
+    ctx.scale(pObj.squashX, pObj.squashY);
+
+    // Slight forward lean while running
+    const lean = Math.max(-0.12, Math.min(0.12, pObj.vx / 2600));
+    ctx.rotate(lean);
+
+    const w = pObj.w;
+    const h = pObj.h;
+    const bob = pObj.grounded ? Math.abs(Math.sin(pObj.runAnim)) * 2 : 0;
+
+    // Body
+    ctx.fillStyle = pObj.speedTimer > 0 ? '#7dd3fc' : '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5, -h + bob, w, h - 4, 6);
+    ctx.fill();
+
+    // Scarf / Accent Stripe
+    ctx.fillStyle = game.sector.accent;
+    ctx.fillRect(-w * 0.5 + 2, -h + 15 + bob, w - 4, 5);
+
+    // Visor
+    ctx.fillStyle = '#0f172a';
+    const visorX = pObj.facing > 0 ? -1 : -w * 0.5 + 3;
+    ctx.beginPath();
+    ctx.roundRect(visorX, -h + 5 + bob, w * 0.54, 7, 3);
+    ctx.fill();
+
+    // Glowing eye pixel
+    ctx.fillStyle = '#38bdf8';
+    const eyeX = pObj.facing > 0 ? 5 : -8;
+    ctx.fillRect(eyeX, -h + 7 + bob, 4, 3);
+
+    // Legs
+    const stride = pObj.grounded ? Math.sin(pObj.runAnim) * 4 : (pObj.vy < 0 ? -2 : 2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-7 + stride, -5, 5, 5);
+    ctx.fillRect(2 - stride, -5, 5, 5);
+
+    ctx.restore();
+  }
+
+  function renderFrame() {
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    drawBackground(game.sector);
+
+    // Smooth camera follow with horizontal lookahead
+    const pObj = game.player;
+    if (pObj) {
+      const lookAhead = pObj.facing * 55;
+      const targetX = clampCamX(pObj.x + pObj.w * 0.5 + lookAhead - viewW * 0.44);
+      const targetY = clampCamY(pObj.y + pObj.h * 0.5 - viewH * 0.54);
+      game.cam.x += (targetX - game.cam.x) * 0.14;
+      game.cam.y += (targetY - game.cam.y) * 0.12;
+    }
+
+    const shakeX = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+    const shakeY = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+
+    ctx.translate(-Math.round(game.cam.x + shakeX), -Math.round(game.cam.y + shakeY));
+
+    // Spawn marker
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(game.stage.spawn.x - 14, game.stage.spawn.y - 4, 28, 4);
+
+    // Platforms
+    for (const pl of game.runtimePlats) {
+      drawPlatform(pl, game.sector);
+    }
+
+    // Spikes & Saws
+    for (const s of game.stage.spikes) {
+      drawSpikes(s);
+    }
+    for (const s of game.runtimeSaws) {
+      drawSaw(s);
+    }
+
+    // Checkpoints & Goal
+    game.stage.checkpoints.forEach((c, idx) => drawCheckpoint(c, idx));
+    drawGoal(game.stage.goal);
+
+    // Player
+    drawPlayer();
+
+    // Particles
+    for (const pt of game.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - pt.size * 0.5, pt.y - pt.size * 0.5, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Popups
+    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (const pop of game.popups) {
+      ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    if (game.running && !game.cleared) {
+      els.hudTimer.textContent = formatTime(game.timerMs);
+    }
+  }
+
+  let lastFrameTs = 0;
+  let accumulator = 0;
+
+  function loop(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    const frameDt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    if (activeScreen === 'game' && game.running && !game.cleared) {
+      accumulator += frameDt;
+      while (accumulator >= PHYS.FIXED_DT) {
+        stepPhysics(PHYS.FIXED_DT);
+        accumulator -= PHYS.FIXED_DT;
+        if (game.cleared) break;
+      }
+      renderFrame();
+    } else if (activeScreen === 'game' && game.cleared) {
+      // Keep particles & portal animating gently behind clear modal
+      game.stageTimeSec += frameDt;
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * frameDt;
+        pt.y += pt.vy * frameDt;
+        pt.vy += 420 * frameDt;
+        pt.life -= frameDt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      renderFrame();
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* =========================================================================
+   * 9. BUTTON WIRING
+   * ========================================================================= */
+  function chooseDevice(mode) {
+    save.deviceMode = mode;
+    persistSave();
+    AudioFX.unlock();
+    AudioFX.click();
+    showScreen('stages');
+  }
+
+  document.getElementById('btn-choose-pc').addEventListener('click', () => chooseDevice('pc'));
+  document.getElementById('btn-choose-phone').addEventListener('click', () => chooseDevice('phone'));
+
+  function toggleDeviceMode() {
+    save.deviceMode = save.deviceMode === 'pc' ? 'phone' : 'pc';
+    persistSave();
+    AudioFX.click();
+    Input.clearAll();
+    syncDeviceUI();
+  }
+
+  document.getElementById('btn-switch-device-screen2').addEventListener('click', toggleDeviceMode);
+  els.hudBtnDevice.addEventListener('click', toggleDeviceMode);
+
+  els.btnUnlockAll.addEventListener('click', () => {
+    save.unlockAll = !save.unlockAll;
+    persistSave();
+    AudioFX.click();
+    renderStageSelect();
+  });
+
+  function toggleSound() {
+    save.soundEnabled = !save.soundEnabled;
+    persistSave();
+    if (save.soundEnabled) AudioFX.click();
+    syncSoundUI();
+  }
+
+  els.btnSoundStages.addEventListener('click', toggleSound);
+  els.hudBtnSound.addEventListener('click', toggleSound);
+
+  els.btnPlayContinue.addEventListener('click', () => {
+    AudioFX.click();
+    startStage(Math.min(50, save.unlockedStage));
+  });
+
+  els.hudBtnRestart.addEventListener('click', () => {
+    AudioFX.click();
+    startStage(game.stage.id);
+  });
+
+  els.hudBtnStages.addEventListener('click', () => {
+    AudioFX.click();
+    leaveToStageSelect();
+  });
+
+  function handleModalNext() {
+    AudioFX.click();
+    if (game.stage.id < 50) {
+      startStage(game.stage.id + 1);
+    } else {
+      leaveToStageSelect();
+    }
+  }
+
+  els.modalBtnNext.addEventListener('click', handleModalNext);
+  els.modalBtnReplay.addEventListener('click', () => {
+    AudioFX.click();
+    startStage(game.stage.id);
+  });
+  els.modalBtnStages.addEventListener('click', () => {
+    AudioFX.click();
+    leaveToStageSelect();
+  });
+
+  // Initialize device save summary on Screen 1
+  const clearedTotal = Object.keys(save.completed).length;
+  if (clearedTotal > 0) {
+    els.deviceSummary.textContent = `Saved progress found: ${clearedTotal} / 50 stages cleared (Stage ${save.unlockedStage} unlocked).`;
+  }
+
+  // Expose read-only stage validation hook for automated verification
+  window.__APEX_TEST__ = {
+    stageCount: STAGES.length,
+    validateAllStages: () => {
+      const issues = [];
+      for (const st of STAGES) {
+        if (!st.spawn || !st.goal) issues.push(`Stage ${st.id}: missing spawn/goal`);
+        // Verify spawn & goal stand on a solid/moving platform
+        const spawnSupported = st.platforms.some((pl) =>
+          st.spawn.x >= pl.x && st.spawn.x <= pl.x + pl.w && Math.abs(st.spawn.y - pl.y) <= 2
+        );
+        const goalSupported = st.platforms.some((pl) =>
+          st.goal.x >= pl.x && st.goal.x <= pl.x + pl.w && Math.abs(st.goal.y - pl.y) <= 2
+        );
+        if (!spawnSupported) issues.push(`Stage ${st.id}: spawn not on platform`);
+        if (!goalSupported) issues.push(`Stage ${st.id}: goal not on platform`);
+        for (const c of st.checkpoints) {
+          const cpSupported = st.platforms.some((pl) =>
+            c.x >= pl.x && c.x <= pl.x + pl.w && Math.abs(c.y - pl.y) <= 2
+          );
+          if (!cpSupported) issues.push(`Stage ${st.id}: checkpoint (${c.x},${c.y}) not on platform`);
+        }
+        // Check overlapping solid/static platforms
+        for (let i = 0; i < st.platforms.length; i++) {
+          for (let j = i + 1; j < st.platforms.length; j++) {
+            const a = st.platforms[i];
+            const b = st.platforms[j];
+            if (a.type === 'bounce' || b.type === 'bounce') continue;
+            if (a.type === 'moving' || b.type === 'moving') continue;
+            if (aabbOverlap(a.x + 1, a.y + 1, a.w - 2, a.h - 2, b.x + 1, b.y + 1, b.w - 2, b.h - 2)) {
+              issues.push(`Stage ${st.id}: overlapping platforms #${i} and #${j}`);
+            }
+          }
+        }
+        // Check spikes don't overlap spawn/goal
+        for (const spkObj of st.spikes) {
+          if (aabbOverlap(st.spawn.x - 14, st.spawn.y - 36, 28, 36, spkObj.x, spkObj.y, spkObj.w, spkObj.h)) {
+            issues.push(`Stage ${st.id}: spike overlaps spawn`);
+          }
+          if (aabbOverlap(st.goal.x - 20, st.goal.y - 60, 40, 60, spkObj.x, spkObj.y, spkObj.w, spkObj.h)) {
+            issues.push(`Stage ${st.id}: spike overlaps goal`);
+          }
+        }
+      }
+      return issues;
+    }
+  };
+})();
+</script>
+</body>
+</html>
